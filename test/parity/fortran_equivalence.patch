@@ -1,0 +1,76 @@
+diff --git a/src/balance/balance.jl b/src/balance/balance.jl
+index 580fc2be..70ed94fc 100644
+--- a/src/balance/balance.jl
++++ b/src/balance/balance.jl
+@@ -663,7 +663,7 @@ function size_htail(ac, paraF, paraB, paraC; Ldebug::Bool = false)
+ 
+       #Move engine as well to maintain the input offset distance from engine to wing box
+       dxeng2wbox = parg[igdxeng2wbox]
+-      parg[igxeng] = xwbox - dxeng2wbox
++      haskey(ENV, "PF_XENG") || (parg[igxeng] = xwbox - dxeng2wbox) # PF_XENG: balance.f htsize keeps xeng fixed
+ 
+       if ac.htail.opt_sizing == TailSizing.FixedVh
+             #----- for fixed HT area, find minimum required CLh for foward-CG trim
+diff --git a/src/data_structs/fuselage_geometry.jl b/src/data_structs/fuselage_geometry.jl
+index 7a78f3c8..a791bcea 100644
+--- a/src/data_structs/fuselage_geometry.jl
++++ b/src/data_structs/fuselage_geometry.jl
+@@ -230,6 +230,7 @@ function size_insulation(
+ )
+ 
+     p = get_perimeter(layout.cross_section)
++    haskey(ENV, "PF_INSUL") && (p -= 2 * layout.cross_section.bubble_lower_downward_shift) # fusew.f:103
+     A = p * layout.l_shell + S_nose + S_bulk
+     W = weight_per_area * insulated_fraction * A
+ 
+diff --git a/src/sizing/size_aircraft.jl b/src/sizing/size_aircraft.jl
+index 8f67b0d1..a8f891b0 100644
+--- a/src/sizing/size_aircraft.jl
++++ b/src/sizing/size_aircraft.jl
+@@ -338,7 +338,7 @@ function _size_aircraft!(ac; itermax=35,
+         γt, γs = wing.outboard.λ * para[iarclt, ip], wing.inboard.λ * para[iarcls, ip]
+         Lhtail = WMTO * htail.CL_CLmax * htail.layout.S / wing.layout.S
+ 
+-        po = wing_loading(wing, para[iarclt, ip], para[iarcls, ip], Nlift, BW, Lhtail)
++        po = wing_loading(wing, para[iarclt, ip], para[iarcls, ip], Nlift, haskey(ENV, "PF_WINGLOAD") ? WMTO : BW, Lhtail) # PF_WINGLOAD: wsize.f:913 uses WMTO
+ 
+         # Calculate wing engine weight
+         if options.opt_engine_location == EngineLocation.Wing
+diff --git a/src/structures/fuseW.jl b/src/structures/fuseW.jl
+index 98ee8166..3087666e 100644
+--- a/src/structures/fuseW.jl
++++ b/src/structures/fuseW.jl
+@@ -133,7 +133,7 @@ function fusew!(fuse,Nland,Wpay,Weng, nftanks,
+ # B = 8.0*layout.n_webs*cost*0.5*layout.bubble_lower_downward_shift*layout.radius *layout.radius*tshell
+ 
+       Ihshell = ( (pi + layout.n_webs*(2.0*thetafb+sin2t))*layout.radius^2 +
+-                 8.0*layout.n_webs*cost*0.5*layout.bubble_lower_downward_shift*layout.radius +
++                 8.0*(haskey(ENV, "PF_NFWEB") ? 1 : layout.n_webs)*cost*0.5*layout.bubble_lower_downward_shift*layout.radius + # PF_NFWEB: getparm.f:620 nfweb = 1
+                  (2.0*pi + 4.0*layout.n_webs*thetafb)*(0.5*layout.bubble_lower_downward_shift)^2)*layout.radius*tshell+
+               0.66667*layout.n_webs*(hfb+0.5*layout.bubble_lower_downward_shift)^3*layout.thickness_webs
+       # println("Ihshell = $Ihshell, $A, $B, $(A+B)")
+@@ -155,8 +155,9 @@ function fusew!(fuse,Nland,Wpay,Weng, nftanks,
+       xf = xwing + dxwing + 0.5*cbox
+       xb = xwing - dxwing + 0.5*cbox
+ 
+-      Ahbendf = max(Abar2*xf^2 - Abar1*xf + Abar0, 0)
+-      Ahbendb = max(Abar2*xb^2 - Abar1*xb + Abar0, 0)
++      clampA = haskey(ENV, "PF_BENDCLAMP") ? identity : (a -> max(a, 0)) # fusew.f:200 has no clamp
++      Ahbendf = clampA(Abar2*xf^2 - Abar1*xf + Abar0)
++      Ahbendb = clampA(Abar2*xb^2 - Abar1*xb + Abar0)
+ 
+       Vhbendf = A2*((xbulk - xf)^3 - (xbulk - bending_h_x)^3)/3.0 +
+                 A1*((xtail - xf)^2 - (xtail - bending_h_x)^2)/2.0 +
+@@ -196,9 +197,9 @@ function fusew!(fuse,Nland,Wpay,Weng, nftanks,
+       B0 = -Ivshell/(rE*widf^2)
+       bending_v_x = xvtail + B0/B1 # point where Avbend = 0 
+ 
+-      Avbendb = max(B1*(xtail - xb) + B0, 0)
+-      Vvbendb = max(B1*((xtail - xb)^2 - (xtail - bending_v_x)^2)/2.0+
+-               B0*(bending_v_x - xb), 0)
++      Avbendb = clampA(B1*(xtail - xb) + B0)
++      Vvbendb = clampA(B1*((xtail - xb)^2 - (xtail - bending_v_x)^2)/2.0+
++               B0*(bending_v_x - xb))
+       Vvbendc = 0.5*Avbendb*cbox
+       fuse.bendingmaterial_v.weight = Weight(W = fuse.bendingmaterial_h.ρ*gee*(Vvbendb + Vvbendc), 
+       x = (2.0*xwing + bending_v_x)/3.0)

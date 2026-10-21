@@ -26,6 +26,10 @@ Environment variables:
   TASOPT_BENCH_OPTS      comma list of optimizers to run (default all)
   TASOPT_BENCH_STARTS    comma list of start ids to run (default 0,1,2,3)
   TASOPT_BENCH_OUT       output directory (default test/benchmark_results)
+  TASOPT_BENCH_INPUT     input TOML (default example/737_compare_input.toml)
+  TASOPT_BENCH_MAPS      "tabulated" or "analytic": override the TOML compressor_maps
+  TASOPT_BENCH_FORTRAN_ALLOWABLES  "1": set the floor-shear and tail allowables to the Fortran
+                         values, as test/parity/parity_designpoint.jl does
 
 Outputs (in the output directory): runs.json, runs_summary.csv, evals_<run>.csv (per-evaluation trace).
 Summarize with test/summarize_optimizer_benchmark.jl.
@@ -44,7 +48,29 @@ using Random
 include(__TASOPTindices__)
 
 const ROOT = normpath(joinpath(@__DIR__, ".."))
-const INPUT_TOML = joinpath(ROOT, "example", "737_compare_input.toml")
+const INPUT_TOML = get(ENV, "TASOPT_BENCH_INPUT", joinpath(ROOT, "example", "737_compare_input.toml"))
+const MAPS = get(ENV, "TASOPT_BENCH_MAPS", "")
+const FORTRAN_ALLOWABLES = get(ENV, "TASOPT_BENCH_FORTRAN_ALLOWABLES", "") == "1"
+
+"Read the input and apply the optional map and allowable overrides."
+function load_aircraft()
+    ac = read_aircraft_model(INPUT_TOML)
+    if !isempty(MAPS)
+        opt = MAPS == "analytic" ? TASOPT.engine.CompressorMapOpt.Analytic :
+              MAPS == "tabulated" ? TASOPT.engine.CompressorMapOpt.Tabulated : error("TASOPT_BENCH_MAPS=$MAPS")
+        m = ac.engine.model
+        ac.engine.model = TASOPT.engine.TurbofanModel(m.model_name, m.enginecalc!, m.weight_model_name,
+                                                      m.engineweight!, m.has_BLI_cores, opt)
+    end
+    if FORTRAN_ALLOWABLES
+        ac.fuselage.floor.material.τmax = ac.fuselage.floor.material.σmax
+        for tail in (ac.htail, ac.vtail), sec in (tail.inboard, tail.outboard)
+            sec.caps.material.σmax = ac.wing.inboard.caps.material.σmax
+            sec.webs.material.τmax = ac.wing.inboard.webs.material.τmax
+        end
+    end
+    return ac
+end
 const OUTDIR = get(ENV, "TASOPT_BENCH_OUT", joinpath(@__DIR__, "benchmark_results"))
 const MAXEVAL = parse(Int, get(ENV, "TASOPT_BENCH_MAXEVAL", "6000"))
 const FT = 0.3048
@@ -125,7 +151,7 @@ mutable struct Problem
 end
 
 function Problem()
-    ac = read_aircraft_model(INPUT_TOML)
+    ac = load_aircraft()
     size_aircraft!(ac, printiter=false)   # baseline sizing; also initializes arrays
     return Problem(ac, 0, false, time_ns(), 0.0, 0, "", Inf, Float64[], NaN,
                    (span = NaN, lBF = NaN, fuel = NaN, gtoc = NaN), NTuple{4,Float64}[])
@@ -136,7 +162,7 @@ function fail!(p::Problem)
     # later evaluation fail too, so rebuild the aircraft from the input file; the next sizing is cold.
     p.nfail += 1
     p.warm = false
-    p.ac = read_aircraft_model(INPUT_TOML)
+    p.ac = load_aircraft()
     return 1e10
 end
 
@@ -244,7 +270,7 @@ const OPT_ORDER = ["NLopt_NelderMead", "Optim_NM_simpop_restart", "NLopt_SBPLX",
 
 # ── Starting points ──────────────────────────────────────────────
 function start_points()
-    base = get_design(read_aircraft_model(INPUT_TOML))
+    base = get_design(load_aircraft())
     starts = Dict(0 => base)
     rng = MersenneTwister(20261020)
     for k in 1:3
