@@ -429,6 +429,9 @@ function save_aircraft_model(ac::TASOPT.aircraft=TASOPT.read_aircraft_model(),
         d_prop_turb["HPT_eta_poly"] = pare[ieepolht, 1, 1]
         d_prop_turb["LPT_eta_poly"] = pare[ieepollt, 1, 1]
         
+        if hasproperty(engine.model, :compressor_maps)
+            d_prop_turb["compressor_maps"] = lowercase(string(engine.model.compressor_maps))
+        end
         d_prop_turb["FPR0"] = pare[iepifK, 1, 1]
         d_prop_turb["Kf_polyeff"] = pare[ieepfK, 1, 1]
         

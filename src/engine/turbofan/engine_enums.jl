@@ -25,3 +25,15 @@ Selects the turbine cooling model.
 - `FixedTmetal`: metal temperatures `Tmrow` are inputs; `epsrow` is computed
 """
 @enumx CoolingOpt NoCooling FixedCoolingFlowRatio FixedTmetal
+
+"""
+    CompressorMapOpt
+
+Selects the fan and compressor maps used for off-design efficiency and corrected speed.
+
+- `Tabulated`: interpolated pyCycle HBTF maps (`FanMap`, `LPCMap`, `HPCMap`). Default.
+- `Analytic`: Drela's analytic `ecmap`/`Ncmap` correlations with the coefficients of
+  Fortran TASOPT 2.16 (`Cmapf_TASOPT216` etc.), including the fan efficiency
+  FPR slope `epf0 + epfK*(pf - pifK)`.
+"""
+@enumx CompressorMapOpt Tabulated Analytic

@@ -47,6 +47,7 @@ function Ncmap(pratio, mb, piD, mbD, NbD, Cmap)
     #---- corrected speed ratio initial guess from spine
     N = m^(1.0 / b)
 
+    res_N = res_m = res_p = 1.0
     #---- converge to actual corrected speed by inverting compressor map function
     for iter = 1:20
 
@@ -88,27 +89,30 @@ function Ncmap(pratio, mb, piD, mbD, NbD, Cmap)
         end
 
         if (abs(dN) < eps)
-            #---- N( m[mb] , p[pratio] )
-            N_m = -res_m / res_N
-            N_p = -res_p / res_N
-
-            #---- N( mb, pratio )
-            N_mb = N_m * m_mb
-            N_pi = N_p * p_pi
-
-            #---- Nb( N(mb,pratio) )
-            Nb = NbD * N
-            Nb_mb = NbD * N_mb
-            Nb_pi = NbD * N_pi
-
-            return Nb, Nb_pi, Nb_mb
-
+            break
         end
 
         N = N + rlx * dN
+        if iter == 20
+            # as in Fortran tfmap.f: report, then return the last iterate
+            println("Ncmap: conv.failed.  N, dN =", N, dN)
+        end
     end
-    println("Ncmap: conv.failed.  N, dN =", N, dN)
 
+    #---- N( m[mb] , p[pratio] )
+    N_m = -res_m / res_N
+    N_p = -res_p / res_N
+
+    #---- N( mb, pratio )
+    N_mb = N_m * m_mb
+    N_pi = N_p * p_pi
+
+    #---- Nb( N(mb,pratio) )
+    Nb = NbD * N
+    Nb_mb = NbD * N_mb
+    Nb_pi = NbD * N_pi
+
+    return Nb, Nb_pi, Nb_mb
 
 end # Ncmap
 

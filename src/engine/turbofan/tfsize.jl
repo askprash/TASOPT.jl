@@ -15,7 +15,8 @@
       ncrowx, ncrow,
       epsrow, Tmrow, 
       Δh_PreC, Δh_InterC, Δh_Regen, Δh_TurbC,
-      Δp_PreC, Δp_InterC, Δp_Regen)
+      Δp_PreC, Δp_InterC, Δp_Regen;
+      compressor_maps, pifK, epfK)
 
 Turbofan performance and sizing routine.
 
@@ -60,6 +61,8 @@ added.
     - `epsl`:    low  spool power loss fraction
     - `epsh`:    high spool power loss fraction
       
+    - `compressor_maps` (keyword): `CompressorMapOpt.Tabulated` (default) or `CompressorMapOpt.Analytic`
+    - `pifK`, `epfK` (keywords): fan efficiency slope `epf = epf0 + epfK*(pf - pifK)`; `Analytic` maps only
     - `opt_cooling`: turbine cooling flag
       - `"none"` = no cooling, ignore all cooling parameters below
       - `"fixed_coolingflowratio"` = usual cooling, using passed-in fcool
@@ -141,7 +144,9 @@ function tfsize!(gee, M0, T0, p0, a0, M2, M25,
       ncrowx, ncrow,
       epsrow, Tmrow,
       Δh_PreC, Δh_InterC, Δh_Regen, Δh_TurbC,
-      Δp_PreC, Δp_InterC, Δp_Regen)
+      Δp_PreC, Δp_InterC, Δp_Regen;
+      compressor_maps::CompressorMapOpt.T = CompressorMapOpt.Tabulated,
+      pifK = 1.0, epfK = 0.0)
 
       n = 6
 
@@ -312,7 +317,8 @@ function tfsize!(gee, M0, T0, p0, a0, M2, M25,
             mf = 1.0
 
             _, epf, _, _, _, _, _, _ = 
-                  calculate_compressor_speed_and_efficiency(FanMap, pif, mf, pifD, mbfD, 1.0, epf0, Ng = 1.0, Rg = 2.0)
+                  compressor_speed_and_efficiency(compressor_maps, FanMap, Cmapf_TASOPT216, pif, mf, pifD, mbfD, 1.0, epf0,
+                        piK = pifK, epK = epfK, Ng = 1.0, Rg = 2.0)
 
             pt21, Tt21, ht21, st21, cpt21, Rt21 = gas_prat(alpha, nair,
                   pt2, Tt2, ht2, st2, cpt2, Rt2, pif, epf)
@@ -342,7 +348,8 @@ function tfsize!(gee, M0, T0, p0, a0, M2, M25,
             ml = 1.0
             
             _, eplc, _, _, _, _, _, _ = 
-                  calculate_compressor_speed_and_efficiency(LPCMap, pilc, ml, pilcD, mblcD, 1.0, eplc0, Ng = 1.0, Rg = 2.0)
+                  compressor_speed_and_efficiency(compressor_maps, LPCMap, Cmapl_TASOPT216, pilc, ml, pilcD, mblcD, 1.0, eplc0,
+                        Ng = 1.0, Rg = 2.0)
 
             pt25, Tt25, ht25, st25, cpt25, Rt25 = gas_prat(alpha, nair,
                   pt19c, Tt19c, ht19c, st19c, cpt19c, Rt19c, pilc, eplc)
@@ -361,7 +368,8 @@ function tfsize!(gee, M0, T0, p0, a0, M2, M25,
             mh = 1.0
 
             _, ephc, _, _, _, _, _, _ = 
-                  calculate_compressor_speed_and_efficiency(HPCMap, pihc, mh, pihcD, mbhcD, 1.0, ephc0, Ng = 1.0, Rg = 2.0)
+                  compressor_speed_and_efficiency(compressor_maps, HPCMap, Cmaph_TASOPT216, pihc, mh, pihcD, mbhcD, 1.0, ephc0,
+                        Ng = 1.0, Rg = 2.0)
 
             pt3, Tt3, ht3, st3, cpt3, Rt3 = gas_prat(alpha, nair,
                   pt25c, Tt25c, ht25c, st25c, cpt25c, Rt25c, pihc, ephc)

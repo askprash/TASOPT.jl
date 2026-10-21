@@ -19,7 +19,8 @@
       ncrowx, ncrow,
       epsrow, Tmrow,
       Feng,
-      M2, pif, pilc, pihc, mbf, mblc, mbhc, Tt4, pt5, mcore, M25)
+      M2, pif, pilc, pihc, mbf, mblc, mbhc, Tt4, pt5, mcore, M25;
+      compressor_maps, pifK, epfK)
 
 Turbofan operation routine. Calculation procedure follows that of Kerrebrock, but
 the usual gas property formulas are replaced by function calls, which can therefore
@@ -86,6 +87,8 @@ The gas routines are described in [Gas Calculations](@ref)
     - `epsl`:    low  spool power loss fraction
     - `epsh`:    high spool power loss fraction
 
+    - `compressor_maps` (keyword): `CompressorMapOpt.Tabulated` (default) or `CompressorMapOpt.Analytic`
+    - `pifK`, `epfK` (keywords): fan efficiency slope `epf = epf0 + epfK*(pf - pifK)`; `Analytic` maps only
     - `opt_cooling::CoolingOpt.T`: turbine cooling model
       - `CoolingOpt.NoCooling`: no cooling, ignore all cooling parameters below
       - `CoolingOpt.FixedCoolingFlowRatio`: cooling flow ratios `epsrow` are inputs; compute `Tmrow`
@@ -169,7 +172,9 @@ function tfoper!(gee, M0, T0, p0, a0, Tref, pref,
       Feng,
       M2, pif, pilc, pihc, mbf, mblc, mbhc, Tt4, pt5, mcore, M25, 
       Δh_PreC, Δh_InterC, Δh_Regen, Δh_TurbC,
-      Δp_PreC, Δp_InterC, Δp_Regen)
+      Δp_PreC, Δp_InterC, Δp_Regen;
+      compressor_maps::CompressorMapOpt.T = CompressorMapOpt.Tabulated,
+      pifK = 1.0, epfK = 0.0)
 
       #---- ncrowy must be at least as big as ncrowx defined in index.inc
       ncrowy = 8
@@ -541,7 +546,8 @@ function tfoper!(gee, M0, T0, p0, a0, Tref, pref,
             # ===============================================================
             #---- fan flow 2-7
             Nf, epf, Nf_pf, Nf_mf, epf_pf, epf_mf, Nfg, Rfg = 
-                  calculate_compressor_speed_and_efficiency(FanMap, pf, mf, pifD, mbfD, NbfD, epf0, Ng = Nfg, Rg = Rfg)
+                  compressor_speed_and_efficiency(compressor_maps, FanMap, Cmapf_TASOPT216, pf, mf, pifD, mbfD, NbfD, epf0,
+                        piK = pifK, epK = epfK, Ng = Nfg, Rg = Rfg)
             
             if (epf < epfmin)
                   epf = epfmin
@@ -668,7 +674,8 @@ function tfoper!(gee, M0, T0, p0, a0, Tref, pref,
             # ===============================================================
             #---- LP compressor flow 2-25
             Nl, eplc, Nl_pl, Nl_ml, eplc_pl, eplc_ml, Nlcg, Rlcg = 
-                  calculate_compressor_speed_and_efficiency(LPCMap, pl, ml, pilcD, mblcD, NblcD, eplc0, Ng = Nlcg, Rg = Rlcg)
+                  compressor_speed_and_efficiency(compressor_maps, LPCMap, Cmapl_TASOPT216, pl, ml, pilcD, mblcD, NblcD, eplc0,
+                        Ng = Nlcg, Rg = Rlcg)
                   
             if (eplc < 0.70)
                   eplc = 0.70
@@ -745,7 +752,8 @@ function tfoper!(gee, M0, T0, p0, a0, Tref, pref,
             # ===============================================================
             #---- HP compressor flow 25-3
             Nh, ephc, Nh_ph, Nh_mh, ephc_ph, ephc_mh, Nhcg, Rhcg = 
-                  calculate_compressor_speed_and_efficiency(HPCMap, ph, mh, pihcD, mbhcD, NbhcD, ephc0, Ng = Nhcg, Rg = Rhcg)
+                  compressor_speed_and_efficiency(compressor_maps, HPCMap, Cmaph_TASOPT216, ph, mh, pihcD, mbhcD, NbhcD, ephc0,
+                        Ng = Nhcg, Rg = Rhcg)
             
             if (ephc < 0.70)
                   ephc = 0.70

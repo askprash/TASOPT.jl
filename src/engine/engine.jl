@@ -13,7 +13,7 @@ import IdealGasThermo
 
 export Engine
 
-export CalcMode, CoolingOpt
+export CalcMode, CoolingOpt, CompressorMapOpt
 export tfwrap!, tfcalc!, mcool, Tmcalc, gas_tset, gaschem
 export tfweightwrap!, tfweight, ddct, ddat, gct, gat, tfsize!, Ncmap, ecmap, Ncmap1, ecmap1, etmap, Pimap, tfoper!
 export ductedfanoper!, ductedfansize!, ductedfancalc!, ductedfanweight, fuel_cell_with_ducted_fan_weight!

@@ -897,6 +897,17 @@ readturb(x) = read_input(x, turb, dturb)
     epsl = readturb("low_spool_loss")
     epsh = readturb("high_spool_loss")
 
+    map_choice = lowercase(readturb("compressor_maps"))
+    if map_choice == "tabulated"
+        compressor_maps = TASOPT.engine.CompressorMapOpt.Tabulated
+    elseif map_choice == "analytic"
+        compressor_maps = TASOPT.engine.CompressorMapOpt.Analytic
+    else
+        error("compressor_maps = \"$map_choice\" specified. Choose \"tabulated\" or \"analytic\".")
+    end
+    pifK = readturb("FPR0")
+    epfK = readturb("Kf_polyeff")
+
 comb = read_input("Combustor", prop, dprop)
 dcomb = dprop["Combustor"]
     etab = read_input("combustion_efficiency", comb, dcomb)
@@ -914,6 +925,8 @@ pare[ieepolhc, :, :] .= epolhc
 pare[ieepolht, :, :] .= epolht
 pare[ieepollt, :, :] .= epollt
 pare[ieetab, :, :] .= etab
+pare[iepifK, :, :] .= pifK
+pare[ieepfK, :, :] .= epfK
 pare[ieBPR, :, :] .= BPR
 pare[ieM2, :, :] .= M2
 pare[ieM25, :, :] .= M25
@@ -1090,7 +1103,8 @@ if compare_strings(propsys,"tf")
     enginecalc! = tfwrap!
 
 
-    enginemodel = TASOPT.engine.TurbofanModel(modelname, enginecalc!, engineweightname, engineweight!, eng_has_BLI_cores)
+    enginemodel = TASOPT.engine.TurbofanModel(modelname, enginecalc!, engineweightname, engineweight!, eng_has_BLI_cores,
+                                                compressor_maps)
     engdata = TASOPT.engine.EmptyData()
 elseif compare_strings(propsys,"fuel_cell_with_ducted_fan")
     modelname = lowercase(propsys)

@@ -481,6 +481,15 @@
     low_spool_loss  = 0.01
     high_spool_loss = 0.022
 
+    # Fan and compressor maps used off design:
+    #   "tabulated" - interpolated pyCycle HBTF maps (default)
+    #   "analytic"  - Drela's analytic ecmap/Ncmap correlations with the Fortran TASOPT 2.16 coefficients
+    compressor_maps = "tabulated"
+    # Fan efficiency slope, used only with compressor_maps = "analytic":
+    #   epoly_fan = fan_eta_poly + Kf_polyeff*(FPR - FPR0)
+    FPR0 = 1.685
+    Kf_polyeff = -0.077
+
 [Propulsion.Combustor]
     combustion_efficiency = 0.98
 

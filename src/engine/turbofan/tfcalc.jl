@@ -29,6 +29,7 @@ function tfcalc!(wing, engine, parg::Vector{Float64}, para, pare, ip::Int64, ifu
         end
 
         eng_has_BLI_cores = engine.model.has_BLI_cores
+        compressor_maps = engine.model.compressor_maps
 
         Gearf = parg[igGearf]
         Tmetal = parg[igTmetal]
@@ -61,6 +62,8 @@ function tfcalc!(wing, engine, parg::Vector{Float64}, para, pare, ip::Int64, ifu
         epolht = pare[ieepolht]
         epollt = pare[ieepollt]
         etab = pare[ieetab]
+        pifK = pare[iepifK]
+        epfK = pare[ieepfK]
         M2 = pare[ieM2]
         M25 = pare[ieM25]
         M0 = pare[ieM0]
@@ -211,7 +214,8 @@ function tfcalc!(wing, engine, parg::Vector{Float64}, para, pare, ip::Int64, ifu
                         ncrowx, ncrow,
                         epsrow, Tmrow,
                         Δh_PreC, Δh_InterC, Δh_Regen, Δh_TurbC,
-                        Δp_PreC, Δp_InterC, Δp_Regen)
+                        Δp_PreC, Δp_InterC, Δp_Regen;
+                        compressor_maps = compressor_maps, pifK = pifK, epfK = epfK)
 
                 #        tadd(time0,t_tfsize)
 
@@ -441,7 +445,8 @@ function tfcalc!(wing, engine, parg::Vector{Float64}, para, pare, ip::Int64, ifu
                         Fe,
                         M2, pif, pilc, pihc, mbf, mblc, mbhc, Tt4, pt5, mcore, M25, 
                         Δh_PreC, Δh_InterC, Δh_Regen, Δh_TurbC,
-                        Δp_PreC, Δp_InterC, Δp_Regen)
+                        Δp_PreC, Δp_InterC, Δp_Regen;
+                        compressor_maps = compressor_maps, pifK = pifK, epfK = epfK)
 
 
                 if (Lprint)

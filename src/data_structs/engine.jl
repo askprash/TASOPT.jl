@@ -42,7 +42,12 @@ struct TurbofanModel{F1, F2} <: AbstractModel
     engineweight!::F2
     """Flag if engine core ingests upstream BL. `false` for clean flow, `true` if ingests KE defect """
     has_BLI_cores::Bool
+    """Fan and compressor maps used off design, see [`CompressorMapOpt`](@ref)"""
+    compressor_maps::CompressorMapOpt.T
 end
+TurbofanModel(model_name, enginecalc!, weight_model_name, engineweight!, has_BLI_cores) =
+    TurbofanModel(model_name, enginecalc!, weight_model_name, engineweight!, has_BLI_cores,
+                  CompressorMapOpt.Tabulated)
 
 # Override Engine getproperty to return default values
 function Base.getproperty(obj::Engine, sym::Symbol)
