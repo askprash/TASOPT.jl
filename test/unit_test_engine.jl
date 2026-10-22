@@ -1227,5 +1227,12 @@ isGradient = false
         TASOPT.engine.fractional_engine_weight!(ac)
         @test ac.parg[igWeng] ≈ feng * MTOW rtol = 1e-10
 
-    end 
+    end
+
+    @testset "check_engine_convergence_failure" begin
+        pare = zeros(ieConvFail, 3)
+        @test_logs TASOPT.engine.check_engine_convergence_failure(pare)
+        pare[ieConvFail, 2] = 1.0
+        @test_logs (:warn, r"failed to converge") TASOPT.engine.check_engine_convergence_failure(pare)
+    end
 end
