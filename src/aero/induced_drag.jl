@@ -74,6 +74,9 @@ function induced_drag!(para, ac, trefftz_config::TrefftzPlaneConfig)
     ifrst = [i_first_wing(trefftz_config), i_first_tail(trefftz_config)]
     ilast = [i_last_wing(trefftz_config), i_last_tail(trefftz_config)]
 
+    # Start from the unscaled shape: scaling in place to a zero target lift
+    # would otherwise leave nothing to rescale on the next call.
+    copyto!(TREFFTZ_GEOM.gc, TREFFTZ_GEOM.gc_shape)
     calculate_wake_circulation!(gw, TREFFTZ_GEOM.gc, ifrst, ilast, nsurf) #TODO: next cut avoid these module consts. They're ugly.
 
     if (specifies_CL)
@@ -487,6 +490,7 @@ function _build_trefftz_geometry!(wing, htail, po, gammat, gammas,
         TREFFTZ_GEOM.zc[i] = 0.0
         TREFFTZ_GEOM.gc[i] = 0.0
     end # nsurf loop
+    TREFFTZ_GEOM.gc_shape .= TREFFTZ_GEOM.gc
     # ilast = i_last_tail(trefftz_config) # could use this instead of accumulating i...
     WS = WakeSystem(
         TREFFTZ_GEOM.yp[1:i],

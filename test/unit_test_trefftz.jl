@@ -313,4 +313,32 @@ const aero = TASOPT.aerodynamics
 
     end
 
+    @testset "Zero tail lift keeps circulation shape" begin
+        # Scaling the stored circulation to a zero tail CL used to wipe out
+        # the tail shape, so the next call at unchanged geometry gave NaN.
+        ac = load_default_model()
+        size_aircraft!(ac, printiter=false)
+        imission, ip = 1, ipcruise1
+        para = view(ac.para, :, ip, imission)
+        CLh0 = para[iaCLh]
+        @test CLh0 != 0.0
+
+        aero.aircraft_drag!(ac, imission, ip, true)
+        CDi_ref, spaneff_ref = para[iaCDi], para[iaspaneff]
+
+        para[iaCLh] = 0.0
+        aero.aircraft_drag!(ac, imission, ip, true)
+        CDi_zero, spaneff_zero = para[iaCDi], para[iaspaneff]
+        aero.aircraft_drag!(ac, imission, ip, true)
+        @test isfinite(para[iaCDi]) && isfinite(para[iaspaneff])
+        @test para[iaCDi] ≈ CDi_zero
+        @test para[iaspaneff] ≈ spaneff_zero
+
+        # Nonzero tail CL after a zero one recovers the original result
+        para[iaCLh] = CLh0
+        aero.aircraft_drag!(ac, imission, ip, true)
+        @test para[iaCDi] ≈ CDi_ref
+        @test para[iaspaneff] ≈ spaneff_ref
+    end
+
 end  # @testset "Trefftz calculations"

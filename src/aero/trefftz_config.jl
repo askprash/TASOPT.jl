@@ -159,7 +159,9 @@ Geometry work arrays for Trefftz calculations.
 # Fields
 - `t, y, yp, z, zp`: Vortex point coordinates _p indicates far downstream wake points.
 - `yc, ycp, zc, zcp`: Control point coordinates
-- `gc`: Circulation strength at the control points.
+- `gc`: Circulation strength at the control points, scaled to the current lift.
+- `gc_shape`: Unscaled circulation shape from the last geometry build. `gc` is reset
+  from it before each rescale, so a zero target lift cannot erase the shape.
 
 """
 struct TrefftzGeometry{N}
@@ -173,6 +175,7 @@ struct TrefftzGeometry{N}
     zc::MVector{N, Float64}
     zcp::MVector{N, Float64}
     gc::MVector{N, Float64}
+    gc_shape::MVector{N, Float64}
 end
 
 # These functions are to create properly sized TrefftzGeometry structs but for now
@@ -206,6 +209,7 @@ Create zero-initialized geometry arrays of size N.
 """
 function TrefftzGeometry{N}() where {N}
     TrefftzGeometry{N}(
+        zeros(MVector{N, Float64}),
         zeros(MVector{N, Float64}),
         zeros(MVector{N, Float64}),
         zeros(MVector{N, Float64}),
