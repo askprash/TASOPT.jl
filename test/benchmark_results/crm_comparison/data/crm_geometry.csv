@@ -1,0 +1,228 @@
+component,quantity,value,units,scale,source,location,approx,notes
+wing,Sref (Wimpress reference area),594720.0,in^2,full,Vassberg2008,Table 1 (p.4),0,= 4130.0 ft^2 = 383.69 m^2
+wing,trapezoidal wing area,576000.0,in^2,full,Vassberg2008,Table 1 (p.4),0,= 4000.0 ft^2
+wing,cref (reference/mean aerodynamic chord),275.8,in,full,Vassberg2008,Table 1 (p.4),0,= 22.98 ft = 7.0053 m
+wing,span b,2313.5,in,full,Vassberg2008,Table 1 (p.4),0,= 192.8 ft = 58.765 m; b/2 = 1156.75 in (Table 2)
+wing,Xref (moment reference),1325.9,in,full,Vassberg2008,Table 1 (p.4),0,= 33.68 m
+wing,Yref,468.75,in,full,Vassberg2008,Table 1 (p.4),0,
+wing,Zref,177.95,in,full,Vassberg2008,Table 1 (p.4),0,= 4.520 m
+wing,taper ratio lambda,0.275,-,full,Vassberg2008,Table 1 (p.4),0,reference (trapezoidal) wing
+wing,quarter-chord sweep,35.0,deg,full,Vassberg2008,Table 1 (p.4),0,reference wing
+wing,aspect ratio AR,9.0,-,full,Vassberg2008,Table 1 (p.4),0,b^2/Sref = 8.9997
+design,design Mach,0.85,-,full,Vassberg2008,Sec. 2 p.4,0,
+design,design CL,0.5,-,full,Vassberg2008,Sec. 2 p.4,0,
+design,design Reynolds number (per cref),40000000.0,-,full,Vassberg2008,Sec. 2 p.4,0,
+design,WB design point relative to max ML/D,within 1%,-,full,Vassberg2008,"Abstract, Sec. 3",0,max ML/D near CL~0.47 at M=0.85 (Fig. 14)
+design,"static trim at iH=0 (TRANAIR, WBNPH)",CG ~28% MAC,-,full,Vassberg2008,Sec. 3 p.7,0,
+wing,side-of-body station,0.1,eta (2y/b),full,Vassberg2008,Sec. 2 p.4 / Table 2,0,y = 115.675 in
+wing,Yehudi (trailing-edge) break station,0.37,eta (2y/b),full,Vassberg2008,Sec. 2 p.4 / Table 2,0,y = 427.999 in
+wing,average t/c of exposed wing,0.108,-,full,Vassberg2008,Sec. 2 p.4,1,'about 10.8%'
+wing,outboard max camber,0.015,-,full,Vassberg2008,Sec. 2 p.4,1,'about 1.5% camber'
+wing,washout side-of-body to tip,8.19,deg,full,Vassberg2008,Table 2 (derived) / text 'about 8 degrees',0,twist 4.4402 at eta 0.10 minus -3.7500 at tip; 1g cruise shape
+wing,trailing-edge thickness at tip,0.0048,t_TE/c,full,Vassberg2008,Sec. 2 p.4 / Table 2,0,from 0.014 in model min-gauge
+wing station eta=0.00,x_LE,904.294,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.00,y_LE,0.0,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.00,z_LE,174.126,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.00,twist,6.7166,deg,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.00,chord (c-plan),536.181,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.00,max t/c,0.1542,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.00,max camber/c,0.0003,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.00,TE thickness dz/c,0.001,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.10,x_LE,989.505,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.10,y_LE,115.675,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.10,z_LE,175.722,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.10,twist,4.4402,deg,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.10,chord (c-plan),468.511,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.10,max t/c,0.138,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.10,max camber/c,0.0012,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.10,TE thickness dz/c,0.0011,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.15,x_LE,1032.133,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.15,y_LE,173.513,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.15,z_LE,176.834,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.15,twist,3.6063,deg,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.15,chord (c-plan),434.674,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.15,max t/c,0.128,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.15,max camber/c,0.0018,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.15,TE thickness dz/c,0.0012,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.20,x_LE,1076.03,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.20,y_LE,231.351,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.20,z_LE,177.361,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.20,twist,3.0131,deg,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.20,chord (c-plan),400.835,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.20,max t/c,0.1198,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.20,max camber/c,0.0025,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.20,TE thickness dz/c,0.0013,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.25,x_LE,1120.128,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.25,y_LE,289.188,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.25,z_LE,177.912,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.25,twist,2.2419,deg,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.25,chord (c-plan),366.996,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.25,max t/c,0.1137,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.25,max camber/c,0.0037,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.25,TE thickness dz/c,0.0014,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.30,x_LE,1164.153,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.30,y_LE,347.026,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.30,z_LE,178.886,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.30,twist,1.5252,deg,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.30,chord (c-plan),333.157,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.30,max t/c,0.1092,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.30,max camber/c,0.0061,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.30,TE thickness dz/c,0.0016,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.35,x_LE,1208.203,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.35,y_LE,404.864,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.35,z_LE,180.359,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.35,twist,0.9379,deg,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.35,chord (c-plan),299.317,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.35,max t/c,0.106,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.35,max camber/c,0.0085,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.35,TE thickness dz/c,0.0017,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.37,x_LE,1225.82,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.37,y_LE,427.999,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.37,z_LE,181.071,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.37,twist,0.7635,deg,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.37,chord (c-plan),285.782,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.37,max t/c,0.1052,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.37,max camber/c,0.0095,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.37,TE thickness dz/c,0.0018,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.40,x_LE,1252.246,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.40,y_LE,462.701,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.40,z_LE,182.289,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.40,twist,0.4285,deg,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.40,chord (c-plan),277.288,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.40,max t/c,0.1038,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.40,max camber/c,0.0107,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.40,TE thickness dz/c,0.0019,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.45,x_LE,1296.289,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.45,y_LE,520.539,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.45,z_LE,184.904,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.45,twist,-0.2621,deg,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.45,chord (c-plan),263.13,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.45,max t/c,0.1019,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.45,max camber/c,0.0122,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.45,TE thickness dz/c,0.002,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.50,x_LE,1340.329,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.50,y_LE,578.377,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.50,z_LE,188.389,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.50,twist,-0.6782,deg,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.50,chord (c-plan),248.973,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.50,max t/c,0.1,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.50,max camber/c,0.0136,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.50,TE thickness dz/c,0.0021,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.55,x_LE,1384.375,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.55,y_LE,636.214,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.55,z_LE,192.736,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.55,twist,-0.9436,deg,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.55,chord (c-plan),234.816,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.55,max t/c,0.0988,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.55,max camber/c,0.0146,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.55,TE thickness dz/c,0.0022,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.60,x_LE,1428.416,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.60,y_LE,694.052,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.60,z_LE,197.689,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.60,twist,-1.2067,deg,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.60,chord (c-plan),220.658,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.60,max t/c,0.0978,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.60,max camber/c,0.0152,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.60,TE thickness dz/c,0.0023,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.65,x_LE,1472.458,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.65,y_LE,751.89,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.65,z_LE,203.294,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.65,twist,-1.4526,deg,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.65,chord (c-plan),206.501,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.65,max t/c,0.097,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.65,max camber/c,0.0154,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.65,TE thickness dz/c,0.0025,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.70,x_LE,1516.504,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.70,y_LE,809.727,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.70,z_LE,209.794,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.70,twist,-1.635,deg,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.70,chord (c-plan),192.344,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.70,max t/c,0.0962,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.70,max camber/c,0.0158,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.70,TE thickness dz/c,0.0027,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.75,x_LE,1560.544,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.75,y_LE,867.565,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.75,z_LE,217.084,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.75,twist,-1.8158,deg,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.75,chord (c-plan),178.186,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.75,max t/c,0.0958,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.75,max camber/c,0.0161,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.75,TE thickness dz/c,0.0029,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.80,x_LE,1604.576,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.80,y_LE,925.402,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.80,z_LE,225.188,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.80,twist,-2.0301,deg,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.80,chord (c-plan),164.029,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.80,max t/c,0.0955,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.80,max camber/c,0.0162,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.80,TE thickness dz/c,0.0031,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.85,x_LE,1648.616,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.85,y_LE,983.24,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.85,z_LE,234.082,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.85,twist,-2.2772,deg,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.85,chord (c-plan),149.872,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.85,max t/c,0.0953,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.85,max camber/c,0.0161,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.85,TE thickness dz/c,0.0034,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.90,x_LE,1692.659,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.90,y_LE,1041.078,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.90,z_LE,243.635,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.90,twist,-2.5773,deg,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.90,chord (c-plan),135.714,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.90,max t/c,0.0952,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.90,max camber/c,0.0155,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.90,TE thickness dz/c,0.0038,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.95,x_LE,1736.701,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.95,y_LE,1098.915,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.95,z_LE,253.691,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.95,twist,-3.1248,deg,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.95,chord (c-plan),121.557,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.95,max t/c,0.0951,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.95,max camber/c,0.0127,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=0.95,TE thickness dz/c,0.0042,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=1.00,x_LE,1780.737,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=1.00,y_LE,1156.753,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=1.00,z_LE,263.827,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=1.00,twist,-3.75,deg,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=1.00,chord (c-plan),107.4,in,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=1.00,max t/c,0.095,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=1.00,max camber/c,0.0009,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing station eta=1.00,TE thickness dz/c,0.0048,-,full,Vassberg2008,"Table 2 (p.5, image; transcribed)",0,NASA CRM-05a defining station; 1g cruise shape; twist relative to fuselage reference plane
+wing,leading-edge sweep inboard (eta 0.10-0.37),37.11,deg,full,Vassberg2008(derived),Table 2,0,derived by this study: atan(dx_LE/dy) from Table 2
+wing,leading-edge sweep outboard (eta 0.37-1.0),37.29,deg,full,Vassberg2008(derived),Table 2,0,derived by this study: from Table 2
+wing,trailing-edge sweep inboard (eta 0.10-0.37),9.74,deg,full,Vassberg2008(derived),Table 2,0,derived by this study: from Table 2 x_LE+c
+wing,trailing-edge sweep outboard (eta 0.37-1.0),27.32,deg,full,Vassberg2008(derived),Table 2,0,derived by this study: from Table 2
+wing,quarter-chord sweep outboard (eta 0.37-1.0),35.0,deg,full,Vassberg2008(derived),Table 2,0,derived by this study: from Table 2; equals reference 35 deg
+wing,"exposed planform area (eta 0.10-1.0, both sides)",522117,in^2,full,Vassberg2008(derived),Table 2,0,derived by this study: = 3625.8 ft^2; piecewise-linear c-plan of Table 2
+wing,"total planform area incl. fuselage carry-through (eta 0-1, both sides)",638335,in^2,full,Vassberg2008(derived),Table 2,0,"derived by this study: = 4432.9 ft^2; Table 2 c-plan extended to centreline (differs from Sref, which is the Wimpress reference area)"
+wing,leading-edge sweep (as stated on CRM website),35,deg,model,CRMweb-model,Model Description page,0,conflicts with Table 2 (LE ~37.2 deg) and with Vassberg2008 (35 deg is quarter-chord sweep); likely a website misstatement
+horizontal tail,quarter-chord sweep,37,deg,full,Vassberg2008,Sec. 3 p.7,0,
+horizontal tail,taper ratio,0.35,-,full,Vassberg2008,Sec. 3 p.7,0,
+horizontal tail,mean aerodynamic chord,184.7,in,full,Vassberg2008,Sec. 3 p.7,0,
+horizontal tail,span,840,in,full,Vassberg2008,Sec. 3 p.7,0,
+horizontal tail,planform area,1000,ft^2,full,Vassberg2008,Sec. 3 p.7,0,"= 144,000 in^2; Sh/Sref = 0.242"
+horizontal tail,root (plane-of-symmetry) section t/c,0.1,-,full,Vassberg2008,Sec. 3 p.7,0,symmetric airfoil
+horizontal tail,tip section t/c,0.08,-,full,Vassberg2008,Sec. 3 p.7,0,symmetric airfoil
+horizontal tail,tip twist relative to root (LE up),3.0,deg,full,Vassberg2008,Sec. 3 p.7,0,DPW4-summary p.4 states 2.5 deg tip twist (discrepancy)
+horizontal tail,incidence settings tested,"-2, 0, +2",deg,full,Vassberg2008,Sec. 3 p.7,0,hinge line sealed to fuselage
+horizontal tail,"root chord (from area, span, taper)",253.97,in,full,Vassberg2008+IGES(derived),Sec. 3 p.7; DPW4_wbt_ihp0_v03.igs,1,"derived by this study: S=144000 in^2, b=840, lambda=0.35; gives MAC 184.68 in, consistent with stated 184.7"
+horizontal tail,"tip chord (from area, span, taper)",88.89,in,full,Vassberg2008+IGES(derived),Sec. 3 p.7; DPW4_wbt_ihp0_v03.igs,1,"derived by this study: IGES tip-cap surfaces span x=2537.0-2626.45 in (89.4 in), consistent"
+horizontal tail,"leading-edge sweep (from c/4 sweep 37, taper, span)",40.42,deg,full,Vassberg2008+IGES(derived),Sec. 3 p.7; DPW4_wbt_ihp0_v03.igs,1,derived by this study: 
+horizontal tail,root leading-edge x at y=0 (IGES),2179.25,in,full,Vassberg2008+IGES(derived),Sec. 3 p.7; DPW4_wbt_ihp0_v03.igs,1,derived by this study: min x of horizontal-tail B-spline control net
+horizontal tail,tail arm: HT MAC quarter-chord minus Xref,1049.7,in,full,Vassberg2008+IGES(derived),Sec. 3 p.7; DPW4_wbt_ihp0_v03.igs,1,"derived by this study: x_c/4,MAC,HT = 2375.6 in from LE root x=2179.25, LE sweep 40.42 deg, ybar=176.3 in"
+fuselage,nose x,92.5,in,full,IGES-DPW4-WBT0(derived),"DPW4_wbt_ihp0_v03.igs (commonresearchmodel.larc.nasa.gov, IGES files page)",1,"derived by this study from B-spline control-net bounding boxes (control net bounds the surface; extremes at clamped ends are exact, barrel width/height may be overstated by <~0.1 in): min x of fuselage nose surface control net"
+fuselage,aft end x,2562.88,in,full,IGES-DPW4-WBT0(derived),"DPW4_wbt_ihp0_v03.igs (commonresearchmodel.larc.nasa.gov, IGES files page)",1,"derived by this study from B-spline control-net bounding boxes (control net bounds the surface; extremes at clamped ends are exact, barrel width/height may be overstated by <~0.1 in): max x of aft-fuselage surface control net"
+fuselage,length,2470.4,in,full,IGES-DPW4-WBT0(derived),"DPW4_wbt_ihp0_v03.igs (commonresearchmodel.larc.nasa.gov, IGES files page)",1,"derived by this study from B-spline control-net bounding boxes (control net bounds the surface; extremes at clamped ends are exact, barrel width/height may be overstated by <~0.1 in): = 205.9 ft = 62.75 m"
+fuselage,max width,244.1,in,full,IGES-DPW4-WBT0(derived),"DPW4_wbt_ihp0_v03.igs (commonresearchmodel.larc.nasa.gov, IGES files page)",1,"derived by this study from B-spline control-net bounding boxes (control net bounds the surface; extremes at clamped ends are exact, barrel width/height may be overstated by <~0.1 in): 2 x max |y| = 2 x 122.04 in (= 6.20 m)"
+fuselage,max height (excl. wing-body fairing),244.05,in,full,IGES-DPW4-WBT0(derived),"DPW4_wbt_ihp0_v03.igs (commonresearchmodel.larc.nasa.gov, IGES files page)",1,"derived by this study from B-spline control-net bounding boxes (control net bounds the surface; extremes at clamped ends are exact, barrel width/height may be overstated by <~0.1 in): z from 99.12 to 343.17 in; ~circular barrel, diameter ~244 in"
+fuselage,lowest point incl. wing-body fairing,90.94,in (z),full,IGES-DPW4-WBT0(derived),"DPW4_wbt_ihp0_v03.igs (commonresearchmodel.larc.nasa.gov, IGES files page)",1,"derived by this study from B-spline control-net bounding boxes (control net bounds the surface; extremes at clamped ends are exact, barrel width/height may be overstated by <~0.1 in): fairing extends x~858-1656 in"
+wind-tunnel model,model scale,0.027,-,model,CRMweb-model,Model Description page,0,model span 62.47 in / full-scale 2313.5 in
+wind-tunnel model,model Sref,3.011,ft^2,model,CRMweb-model,Model Description page,0,
+wind-tunnel model,model span,62.47,in,model,CRMweb-model,Model Description page,0,
+wind-tunnel model,model MAC,7.447,in,model,CRMweb-model,Model Description page,0,
+wind-tunnel model,model support,upper-swept blade sting (enters fuselage at vertical-tail location; no vertical tail on model),,model,CRMweb-model,Model Description page,0,
+wind-tunnel model,wing pressure stations,"0.131,0.201,0.283,0.397,0.502,0.603,0.727,0.846,0.950",eta,model,CRMweb-model,Model Description page,0,
+not found,"wetted areas (wing, fuselage, tail, total)",,,,-,-,,not published in the sources searched
+not found,fuselage max diameter / length as published numbers (only derived from IGES here),,,,-,-,,not published in the sources searched
+not found,vertical tail geometry numbers (CAD files only),,,,-,-,,not published in the sources searched
+not found,nacelle/pylon dimensions,,,,-,-,,not published in the sources searched
