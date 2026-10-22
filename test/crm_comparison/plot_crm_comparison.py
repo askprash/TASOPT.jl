@@ -372,3 +372,40 @@ print(ctx.to_string())
 dM = mdd_tas - mdd_exp[("WBT0", "classical")]
 print(f"Mdd offset TASOPT - NTF (WBT0 classical) = {dM:.4f}; 737 optimum CD at M {o737.M + dM:.3f}: "
       f"{np.interp(o737.M + dM, d737.M, d737.CD):.5f} vs {o737.CD:.5f} at M {o737.M:.2f}")
+
+# ── Figure 5: airfoil-database sensitivity (crm_airfoil_sensitivity.jl) ──────
+sens_path = TAS / "tasopt_crm_airfoil_sensitivity.csv"
+if sens_path.exists():
+    af = pd.read_csv(sens_path)
+    styles = {"C.air": ("-", "C.air (default)"), "Cl.air": ("--", "Cl.air (lower-surface laminar)"),
+              "E.air": (":", "E.air (aft undercamber)")}
+    fig, (a, b) = plt.subplots(1, 2, figsize=(8.6, 3.5))
+    d = ntf_pts("WBT0", "classical", 5)
+    a.plot(d.CD, d.CL, "o", color=C_EXP, ms=3.5, label="NTF WBT0, Re 5M (classical)")
+    d = er[(er.config == "WBT0") & (er.correction == "classical") & (er.Re == 5)].sort_values("M")
+    b.plot(d.M, (d.CD - np.interp(0.70, d.M, d.CD)) / COUNT, "o-", color=C_EXP, lw=0.8, ms=3.5,
+           label="NTF WBT0, Re 5M (classical)")
+    rows_af = []
+    for name, (ls, lab) in styles.items():
+        s = af[(af.airfoil == name) & (af.Re == 5e6)]
+        p, m = s[s.sweep == "CL"], s[s.sweep == "M"]
+        a.plot(p.CD_WBT, p.CL, ls, color=C_TAS, label=f"TASOPT, {lab}")
+        b.plot(m.M, (m.CD_WBT - np.interp(0.70, m.M, m.CD_WBT)) / COUNT, ls, color=C_TAS, label=f"TASOPT, {lab}")
+        s30 = af[(af.airfoil == name) & (af.Re == 30e6) & (af.sweep == "CL")]
+        rows_af.append((name, float(p[np.isclose(p.CL, 0.5)].CD_WBT.iloc[0]),
+                        float(s30[np.isclose(s30.CL, 0.5)].CD_WBT.iloc[0]), mdd_plus20(m.M, m.CD_WBT)))
+    b.axhline(20, color="0.4", lw=0.7, ls="--")
+    a.set_xlim(0.018, 0.045); a.set_ylim(0.25, 0.68)
+    a.set_xlabel(r"$C_D$"); a.set_ylabel(r"$C_L$"); a.set_title("(a) Drag polar, M 0.85, Re 5M, WBT0")
+    b.set_xlim(0.69, 0.92); b.set_ylim(-5, 80)
+    b.set_xlabel("Mach"); b.set_ylabel(r"$C_D - C_D(M{=}0.70)$  [counts]")
+    b.set_title(r"(b) Drag rise at $C_L$ 0.5, Re 5M, WBT0")
+    a.legend(fontsize=6.6, loc="lower right")
+    fig.tight_layout()
+    save(fig, "fig_airfoil_sensitivity.png")
+    taf = pd.DataFrame(rows_af, columns=["airfoil", "CD_WBT_Re5M", "CD_WBT_Re30M", "Mdd_Re5M"])
+    taf["dCD_Re5M_vs_NTF_counts"] = (taf.CD_WBT_Re5M - ref["NTF WBT0 5M classical"]) / COUNT
+    taf["dCD_Re30M_vs_NTF_counts"] = (taf.CD_WBT_Re30M - ref["NTF WBT0 30M classical"]) / COUNT
+    taf["dMdd_vs_NTF"] = taf.Mdd_Re5M - mdd_exp[("WBT0", "classical")]
+    taf.to_csv(OUT / "airfoil_sensitivity_table.csv", index=False, float_format="%.5f")
+    print(taf.to_string())

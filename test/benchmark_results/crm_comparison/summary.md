@@ -65,6 +65,25 @@
   * TASOPT gives e = 0.891 with the default loading shape. That is plausible, but more triangular than the CRM loading, which DPW-4 describes as "closer to elliptic".
   * Changing the loading toward elliptic (e 0.96) cuts CDi by 7 counts, but the higher tip cl adds profile drag, so total CD falls only 5 counts. Loading shape is a ≤ 5-count effect here.
 
+## Airfoil database choice
+
+The CRM case was re-run with each database in `src/airfoil_data/` (`crm_airfoil_sensitivity.jl`). All three cover t/c 0.09–0.145 and are tabulated at Re 20M.
+
+| Database | CD, WBT0, Re 5M (vs NTF) | CD, WBT0, Re 30M (vs NTF) | Mdd (vs NTF 0.852) |
+|---|---:|---:|---:|
+| C.air (default) | 0.02908 (+16) | 0.02468 (+2) | 0.888 (+0.037) |
+| Cl.air (laminar lower surface to ~60% chord) | 0.02724 (−3) | 0.02327 (−12) | 0.889 (+0.038) |
+| E.air (deeper aft undercamber) | 0.02938 (+19) | 0.02491 (+5) | 0.901 (+0.049) |
+
+![Airfoil database sensitivity](fig_airfoil_sensitivity.png)
+
+*Figure 5.* TASOPT on the CRM with each airfoil database, against NTF WBT0 at Re 5M: (a) drag polar; (b) drag rise relative to M 0.70.
+
+* **The database moves the drag level by up to 18 counts, but the drag rise by at most 0.013 Mach.** None of the three closes the 0.035 Mach gap.
+* **Cl.air.** Its lower drag comes from laminar flow that the CRM does not have: the tunnel model is tripped at 5M, and the DPW CFD is fully turbulent. Its near-match at 5M is a coincidence, and it is 12 counts low at 30M.
+* **E.air.** It is the worst choice for this check. Its drag rise comes 0.013 Mach later still, and it carries 3 counts more drag. Its only gain is a more realistic drag creep: 6 counts from M 0.70 to 0.83, against 7–8 measured, compared with 3 counts for C.air.
+* **Conclusion.** C.air remains the right default. The late drag rise comes from how TASOPT applies section data to a swept wing (simple sweep theory, no 3-D shock effects), not from which section family is chosen.
+
 ## Context: the optimized 737-800-class design
 
 The design is the BOBYQA optimum from `parity/opt_analytic` (start 3), re-sized here and evaluated trimmed, with nacelles and vertical tail.
@@ -125,6 +144,7 @@ From the repository root:
 ```
 julia --project=test/optimizer_bench test/crm_comparison/crm_tasopt_aero.jl   # TASOPT CRM sweeps -> tasopt/
 julia --project=test/optimizer_bench test/crm_comparison/opt737_aero.jl       # 737 optimum -> tasopt/
+julia --project=test/optimizer_bench test/crm_comparison/crm_airfoil_sensitivity.jl  # C / Cl / E databases -> tasopt/
 python3 test/crm_comparison/plot_crm_comparison.py                            # figures and tables (numpy, pandas, matplotlib)
 ```
 
