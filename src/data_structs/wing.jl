@@ -74,6 +74,11 @@ $TYPEDFIELDS
     """Tip lift roll-off factor"""
     tip_lift_loss::Float64 = 0.0
 
+    """Compressibility calibration: offset ΔM in the sweep-normal Mach ``M_⊥ = (M \\cos^n Λ + ΔM)(1 + f_{du})`` passed to the airfoil database (0 = uncalibrated)"""
+    Mperp_offset::Float64 = 0.0
+    """Compressibility calibration: sweep exponent ``n`` in ``M_⊥ = (M \\cos^n Λ + ΔM)(1 + f_{du})`` (1 = simple sweep theory)"""
+    Mperp_sweep_exponent::Float64 = 1.0
+
     """Mean Aerodynamic Chord"""
     mean_aero_chord::Float64 = 0.0
 

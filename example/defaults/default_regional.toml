@@ -234,6 +234,12 @@
     fuselage_lift_carryover_loss_factor = -0.3
     wing_tip_lift_rolloff_factor        = -0.05
 
+    # Compressibility calibration of the airfoil-database lookup (wing_profiledrag_direct):
+    # sweep-normal Mach M_perp = (M*cos(sweep)^Mperp_sweep_exponent + Mperp_offset)*(1 + fdu).
+    # Defaults (0, 1) are simple sweep theory, as in TASOPT 2.16.
+    Mperp_offset         = 0.0
+    Mperp_sweep_exponent = 1.0
+
     lowspeed_cdf = 0.0085
     lowspeed_cdp = 0.0035
     Re_ref       = 20e6

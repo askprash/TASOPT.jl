@@ -30,6 +30,8 @@ Environment variables:
   TASOPT_BENCH_MAPS      "tabulated" or "analytic": override the TOML compressor_maps
   TASOPT_BENCH_FORTRAN_ALLOWABLES  "1": set the floor-shear and tail allowables to the Fortran
                          values, as test/parity/parity_designpoint.jl does
+  TASOPT_BENCH_MPERP_OFFSET, TASOPT_BENCH_MPERP_EXPONENT  override the wing compressibility
+                         calibration (`Wing.Mperp_offset`, `Wing.Mperp_sweep_exponent`)
 
 Outputs (in the output directory): runs.json, runs_summary.csv, evals_<run>.csv (per-evaluation trace).
 Summarize with test/summarize_optimizer_benchmark.jl.
@@ -51,8 +53,10 @@ const ROOT = normpath(joinpath(@__DIR__, ".."))
 const INPUT_TOML = get(ENV, "TASOPT_BENCH_INPUT", joinpath(ROOT, "example", "737_compare_input.toml"))
 const MAPS = get(ENV, "TASOPT_BENCH_MAPS", "")
 const FORTRAN_ALLOWABLES = get(ENV, "TASOPT_BENCH_FORTRAN_ALLOWABLES", "") == "1"
+const MPERP_OFFSET = get(ENV, "TASOPT_BENCH_MPERP_OFFSET", "")
+const MPERP_EXPONENT = get(ENV, "TASOPT_BENCH_MPERP_EXPONENT", "")
 
-"Read the input and apply the optional map and allowable overrides."
+"Read the input and apply the optional map, allowable and compressibility-calibration overrides."
 function load_aircraft()
     ac = read_aircraft_model(INPUT_TOML)
     if !isempty(MAPS)
@@ -69,6 +73,8 @@ function load_aircraft()
             sec.webs.material.τmax = ac.wing.inboard.webs.material.τmax
         end
     end
+    isempty(MPERP_OFFSET) || (ac.wing.Mperp_offset = parse(Float64, MPERP_OFFSET))
+    isempty(MPERP_EXPONENT) || (ac.wing.Mperp_sweep_exponent = parse(Float64, MPERP_EXPONENT))
     return ac
 end
 const OUTDIR = get(ENV, "TASOPT_BENCH_OUT", joinpath(@__DIR__, "benchmark_results"))

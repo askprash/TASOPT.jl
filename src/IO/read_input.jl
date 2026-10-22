@@ -589,6 +589,8 @@ daero = dwing["Aero"]
     wing.tip_lift_loss = readaero("wing_tip_lift_rolloff_factor")
     htail.tip_lift_loss = wing.tip_lift_loss
     vtail.tip_lift_loss = wing.tip_lift_loss
+    wing.Mperp_offset = readaero("Mperp_offset")
+    wing.Mperp_sweep_exponent = readaero("Mperp_sweep_exponent")
 
     para[iacdfw, 1:iptotal, :]   .= readaero("lowspeed_cdf")  #  cdfw    wing profile cd for low speed (takeoff, initial climb)
     para[iacdpw, 1:iptotal, :]   .= readaero("lowspeed_cdp")  #  cdpw    

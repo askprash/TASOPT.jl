@@ -36,6 +36,10 @@ Called by [`aircraft_drag!`](@ref) if `computes_wing_direct` flag set to true. F
       - `fexcd::Float64`: Excrescence cd scaling factor.
       - `fduo::Float64`, `fdus::Float64`, `fdut::Float64`: Velocity-change fractions at wing root, break ("snag"), and tip due to fuselage flow.
 
+      The sweep-normal Mach passed to [`airfun`] is ``M_⊥ = (M \\cos^n Λ + ΔM)(1 + f_{du})``, with
+      ``ΔM`` = `wing.Mperp_offset` and ``n`` = `wing.Mperp_sweep_exponent`. The defaults
+      (0 and 1) give simple sweep theory; other values calibrate the compressibility drag onset.
+
       **Outputs (`WingDragComponents`):**
       - `clpo::Float64`,`clps::Float64`,`clpt::Float64`: Perpendicular sectional lift coefficient at wing root, break ("snag"), and tip.
       - `CDfwing::Float64`: Friction profile cd in perp. plane.
@@ -59,6 +63,8 @@ function wing_profiledrag_direct(
       #     n = 12    #  ~0.07% error
 
       cosL = cosd(wing.layout.sweep)
+      # sweep factor for the airfoil-lookup Mach; cosL unless calibrated (see `Wing`)
+      cosLM = wing.Mperp_sweep_exponent == 1.0 ? cosL : cosL^wing.Mperp_sweep_exponent
 
       AR = wing.layout.span^2 / wing.layout.S
 
@@ -110,7 +116,7 @@ function wing_profiledrag_direct(
 
             clp = clp1 * (P / C) / (1.0 + fdu)^2
             Rec = Reco * C * (1.0 + fdu)
-            Mperp = Mach * cosL * (1.0 + fdu)
+            Mperp = (Mach * cosLM + wing.Mperp_offset) * (1.0 + fdu)
 
             cdf1, cdp1, cdwbar, cm = airfun(clp, toc, Mperp, wing.airsection)
             #println(cdf1, " ", cdp1, " ", cm)
@@ -142,7 +148,7 @@ function wing_profiledrag_direct(
 
             clp = clp1 * (P / C) / (1.0 + fdu)^2
             Rec = Reco * C * (1.0 + fdu)
-            Mperp = Mach * cosL * (1.0 + fdu)
+            Mperp = (Mach * cosLM + wing.Mperp_offset) * (1.0 + fdu)
 
             cdf1, cdp1, cdwbar, cm = airfun(clp, toc, Mperp, wing.airsection)
 

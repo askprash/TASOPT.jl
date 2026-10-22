@@ -231,6 +231,8 @@ function save_aircraft_model(ac::TASOPT.aircraft=TASOPT.read_aircraft_model(),
     d_wing_aero = Dict()
         d_wing_aero["fuselage_lift_carryover_loss_factor"] = wing.fuse_lift_carryover
         d_wing_aero["wing_tip_lift_rolloff_factor"] = wing.tip_lift_loss
+        d_wing_aero["Mperp_offset"] = wing.Mperp_offset
+        d_wing_aero["Mperp_sweep_exponent"] = wing.Mperp_sweep_exponent
 
         d_wing_aero["lowspeed_cdf"] = para[iacdfw, 1,:]
         d_wing_aero["lowspeed_cdp"] = para[iacdpw, 1,:]

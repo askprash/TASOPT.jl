@@ -128,6 +128,26 @@
     @test fort_cdpw ≈ wing_drag_components.CDpwing
     @test fort_CDwing ≈ wing_drag_components.CDwing
     @test fort_CDover ≈ wing_drag_components.CDover
+
+    # compressibility calibration: Mach enters only through M⊥ = (M cos^n Λ + ΔM)(1 + fdu),
+    # so ΔM is equivalent to a freestream Mach M + ΔM/cosΛ, and n to M cos^(n-1) Λ
+    @test wing.Mperp_offset == 0.0 && wing.Mperp_sweep_exponent == 1.0
+    cosL = cosd(wing.layout.sweep)
+    drag(M) = TASOPT.aerodynamics.wing_profiledrag_direct(wing, γt, γs, M, CL, CLhtail,
+        Reco, aRexp, rkSunsw, fexcdw, fduo, fdus, fdut)
+    wing.Mperp_offset = 0.03
+    calib = drag(Mach)
+    wing.Mperp_offset = 0.0
+    ref = drag(Mach + 0.03 / cosL)
+    @test calib.CDwing ≈ ref.CDwing
+    @test calib.CDpwing ≈ ref.CDpwing
+    @test calib.clpo == wing_drag_components.clpo   # section cl is unchanged
+    @test calib.CDwing > wing_drag_components.CDwing
+    wing.Mperp_sweep_exponent = 0.8
+    calib = drag(Mach)
+    wing.Mperp_sweep_exponent = 1.0
+    @test calib.CDwing ≈ drag(Mach * cosL^(0.8 - 1.0)).CDwing
+    @test drag(Mach).CDwing == wing_drag_components.CDwing   # defaults restored
     #end wing_profiledrag_direct
 
     #start wing_profiledrag_scaled
