@@ -20,9 +20,9 @@ Can a 3-D panel model of fuselage + wing + tail, run rarely, update a cheap redu
 
 Before the panel's absolute values are used, it needs a transonic correction and a proper wing-body junction (next steps below).
 
-The research log with every step, red test run and correction is [`research_log.md`](research_log.md).
+The research log with every step, red test run and correction is [`research_log.md`](research_log.md). Methods are cited there. The work was reviewed adversarially at the midpoint, and the review changed several conclusions (log, Entry 10).
 
-The numbers here were measured before the branch was rebased onto upstream `main` (b562a25d). On the new base the default PFEI is 0.6 % lower, the panel factors move by less than 0.7 %, and the conclusions are unchanged (log, Entry 14). Methods are cited there. The work was reviewed adversarially at the midpoint, and the review changed several conclusions (log, Entry 10).
+The numbers here were measured before the branch was rebased onto upstream `main` (b562a25d). On the new base the default PFEI is 0.6 % lower, the panel factors move by less than 0.7 %, and the conclusions are unchanged (log, Entry 14).
 
 ![Method](figs/fig_method.png)
 
