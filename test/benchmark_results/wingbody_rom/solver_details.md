@@ -278,7 +278,18 @@ The factors are 2 for $\rho V/q$ and 2 for the image.
 
 **Smoothness in geometry.** Factors move smoothly as the wing translates: the midpoint deviation is below $2\times10^{-5}$ in PFEI-weighted units (`unit_test_wingbody_factors.jl`). The fuselage mesh keeps a fixed topology to make this hold (Section 10.1).
 
-**Comparison with established codes.** FLOWPanel.jl (bodies) and VortexLattice.jl (lifting surfaces) are compared in a standalone test kept outside the repository. *Results are added in the research log when the comparison finishes (Entry 16).*
+**Comparison with established codes.** FLOWPanel.jl v2.0.0 (panels) and VortexLattice.jl v1.0.3 (lattices), both from the BYU FLOW Lab, were run against this solver. The comparison is a standalone test of 25 checks, kept outside the TASOPT repository so neither code becomes a TASOPT dependency. Full report: `CROSSCHECK.md` in that folder; summary in research log Entry 19.
+
+| Comparison | Result | What it verifies |
+|---|---|---|
+| Bodies on *identical* triangle meshes (sphere, spheroid, TASOPT fuselage) | surface speed agrees to 2×10⁻⁸ – 3×10⁻⁷; off-body $u$ to 3×10⁻⁹ | source kernel (4.2)–(4.4), images, assembly, solve, Bernoulli |
+| Bodies, production quads against FLOWPanel triangles | rms speed difference 0.0007–0.003; it falls with refinement and is 5–7× smaller than either code's error against the exact answer | discretisation only |
+| Overspeed factors (root, break, tip) | differ by 0.3–0.6 %, against a 1 % change from 48×16 to 96×32 | the quantity TASOPT uses |
+| Lifting surfaces (TASOPT wing; wing + tail; $M=0.8$ through the Goethert-stretched wing) | $C_{L_\alpha}$, spanload, tail slope, $d\epsilon/d\alpha$, $dC_{L_h}/dC_L$ and downwash agree to 10⁻⁸–10⁻⁹ | lattice geometry, Biot–Savart, images, multi-surface coupling, Goethert mapping. Both codes solve the *same* discrete problem (rings telescope into horseshoes), so the lattice model itself is not tested here |
+| Wing-body (mid wing, TASOPT fuselage) | body lift ahead of the root trailing edge agrees to 0.25 %; exposed circulation to 1.5 % (root to mid-span) | the coupled body-lattice solution under the wing |
+| Wing-body afterbody | FLOWPanel's closed, wake-free afterbody carries −0.35 (lift slope per rad) against +0.006 here; body/wing lift ratio 0.068 against 0.148 (slender theory 0.128) | **modelling, not numerics.** FLOWPanel sheds the root vortex along the body side; the constant-circulation carry-through keeps it inside the body. This is the open question for $f_{L_o}$ (Section 12) |
+
+The first lifting-surface run failed at the 10⁻⁴ level. The cause was a convention difference, not a bug: with onset $(1,0,\tan\alpha)$ normalised by $|\mathbf V'_\infty|^2$, lift goes as $\sin 2\alpha/2$ here and as $\sin\alpha$ in VortexLattice. Slopes are therefore compared at $\alpha = 10^{-4}$ rad.
 
 ## 10. Coupling to TASOPT: geometry and factor definitions
 
@@ -466,6 +477,8 @@ $$
    * $f_{L_o}$ is therefore determined only to about ±0.1.
 
    A doublet (lifting-body) fuselage with the wing wake attached to it would remove the piercing.
+
+   The FLOWPanel comparison shows that the afterbody/wake model, not the panel numerics, decides how much carry-over lift the fuselage keeps: under the wing the two codes agree to 0.25 %. A closed doublet body without a wake gives back about half of it, and the constant-circulation carry-through keeps all of it.
 3. **No wing thickness, camber or dihedral; planar fixed wake; no nacelles or vertical tail.**
    * The overspeed is that of the isolated fuselage, without junction thickness interaction.
    * The tail sits in a flat, undisplaced wake.

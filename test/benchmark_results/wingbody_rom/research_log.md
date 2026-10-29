@@ -559,6 +559,34 @@ Their findings, and the comparison with external codes, will be recorded in late
 
 ---
 
+## 2026-10-29 · Entry 19: cross-check against FLOWPanel.jl and VortexLattice.jl
+
+**Setup.** A subagent built a standalone comparison in `/Users/prashanth/codes/wingbody-crosscheck/`, a separate git repository (commit 6d69706). It uses FLOWPanel 2.0.0 and VortexLattice 1.0.3, and this branch's TASOPT read-only, by path. Nothing from it enters TASOPT.
+
+**The test.** `runtests_crosscheck.jl` passes 25 of 25 in about 3 minutes:
+
+```bash
+cd /Users/prashanth/codes/wingbody-crosscheck && julia --project=. runtests_crosscheck.jl
+```
+
+**Results.**
+* **Bodies.** On identical triangle meshes the two codes agree to 10⁻⁷ in surface speed and 10⁻⁹ in off-body $u$. That verifies the source kernel, images, assembly and solve.
+* **Production meshes.** On the production quadrilateral meshes the differences are within discretisation error (rms 0.0007–0.003, falling with refinement). The overspeed factors at TASOPT's root, break and tip differ by 0.3–0.6 %, inside the 1 % mesh change.
+* **Lifting surfaces.** Against VortexLattice they agree to round-off (10⁻⁸–10⁻⁹): the TASOPT wing, wing + tail including $d\epsilon/d\alpha$ and $dC_{L_h}/dC_L$, and Prandtl–Glauert through the stretched wing. Both codes solve the same discrete problem, so this verifies implementation, not the lattice model.
+* **Wing-body.** Body lift under the wing agrees to 0.25 %, and exposed circulation to 1.5 %. The afterbody does *not* agree: FLOWPanel −0.35 against +0.006, body/wing ratio 0.068 against 0.148, slender theory 0.128.
+  * FLOWPanel's fuselage is closed and sheds no wake, so the root vortex runs along the body side and the afterbody returns about half the carried lift.
+  * The constant-circulation carry-through keeps all of it.
+  * This is the modelling question behind $f_{L_o}$'s uncertainty. It confirms the "±0.1" band of Entries 10 and 12, and it locates the cause in the afterbody/wake model, not the panel numerics.
+  * A like-for-like FLOWPanel run with a body wake needs a conforming wing-fuselage mesh, which was not attempted.
+
+**Red first.** The lifting assertions first failed at 10⁻⁴. The cause was a convention: lift goes as $\sin2\alpha/2$ here and as $\sin\alpha$ in VortexLattice. They pass at $\alpha = 10^{-4}$ rad.
+
+**A robustness bug.** The in-house source kernel throws `DomainError` when a collocation point lies exactly on another panel's edge, because the logarithm's argument rounds to −10⁻¹⁷. Production meshes never place a point there, but the kernel should not throw. It is fixed test-first in Entry 20.
+
+`solver_details.md` Section 9 now carries the comparison table.
+
+---
+
 ## References
 
 Checked on 2026-10-29 by a subagent against Crossref, NTRS, archive.org and the PDFs. Notes on what was and was not verified are in Entry 8.
