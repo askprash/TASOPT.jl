@@ -101,9 +101,9 @@ def crm():
     tpan = d[d.case == "tasopt_panel_factors"].iloc[0]
     ntf = d[d.case == "NTF197"].iloc[0]
     fig, axs = plt.subplots(1, 3, figsize=(8.6, 3.0))
-    def bars(ax, vals, labels, title, ylabel):
-        cols = ["0.25", LO, "#009E73"][:len(vals)]
-        ax.bar(range(len(vals)), vals, color=cols)
+    CMAP = {"NTF": "0.25", "TASOPT\ndefault": LO, "panel": "#009E73"}
+    def bars(ax, vals, labels, title, ylabel, err=None):
+        ax.bar(range(len(vals)), vals, color=[CMAP[l] for l in labels], yerr=err, capsize=4)
         ax.set_xticks(range(len(vals))); ax.set_xticklabels(labels, fontsize=8, rotation=0)
         ax.set_title(title, fontsize=9.5); ax.set_ylabel(ylabel, fontsize=9)
         for i, v in enumerate(vals):
@@ -113,7 +113,7 @@ def crm():
     bars(axs[1], [ntf.dCMdCL_wbt - ntf.dCMdCL_wb, tdef.dCMdCL_wbt - tdef.dCMdCL_wb, pan.dCMdCL_wbt - pan.dCMdCL_wb],
          ["NTF", "TASOPT\ndefault", "panel"], r"tail $\Delta(dC_M/dC_L)$", "")
     bars(axs[2], [ntf.depsda_implied, 0.60, pan.depsda_implied], ["NTF", "TASOPT\ndefault", "panel"],
-         r"$d\epsilon/d\alpha$ (implied)", "")
+         r"$d\epsilon/d\alpha$ (implied)", "", err=[0.06, 0, 0])
     fig.tight_layout()
     fig.savefig(FIG / "fig_crm.png")
 
