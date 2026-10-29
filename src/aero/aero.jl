@@ -62,6 +62,9 @@ include("BL_station_system.jl")
 # Trefftz plane CDi calcs
 include("induced_drag.jl")
 
+# 3-D body + vortex-lattice potential flow (wing-body factors)
+include("panel3d.jl")
+
 # Total CD calculations 
 include("drag.jl")
 
