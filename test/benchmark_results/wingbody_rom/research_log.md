@@ -603,6 +603,10 @@ cd /Users/prashanth/codes/wingbody-crosscheck && julia --project=. runtests_cros
 * **Fix.** The logarithm's argument is now floored at $10^{-12}(r_i+r_j+d)$.
 * **Green.** All 32 pass, all earlier tests are unchanged, and the default aircraft's eight factors are identical to six significant figures.
 
+**Final checks on 5389dee5.**
+* The full TASOPT suite passes, 7312 of 7312.
+* The external cross-check was re-run against this commit (the sibling checkout was fast-forwarded to it) and passes 25 of 25 (`results/test_green_after_rebase_and_edge_fix.log` in the cross-check repository).
+
 ---
 
 ## References
