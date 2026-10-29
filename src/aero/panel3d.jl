@@ -299,7 +299,7 @@ end
     rhs(m; α = 0.0, θ = nothing)
 
 Right-hand side for angle of attack `α` (rad) and strip incidences `θ`
-(a vector per surface, rad, positive nose-up; `nothing` for zero).
+(a vector per surface, rad, positive nose-up, small-angle; `nothing` for zero).
 """
 function rhs(m::PanelModel{T}; α = 0.0, θ = nothing) where {T}
     R = promote_type(T, typeof(α), θ === nothing ? T : eltype(eltype(θ)))
@@ -311,7 +311,7 @@ function rhs(m::PanelModel{T}; α = 0.0, θ = nothing) where {T}
     for (k, il) in enumerate(m.rows_lat)
         lp = m.lat[il]
         th = θ === nothing ? zero(R) : θ[lp.surf][lp.strip]
-        r[m.nb+k] = -(V∞[3] + m.β * tan(th))
+        r[m.nb+k] = -(V∞[3] + m.β * th)   # small-angle incidence keeps modes superposable
     end
     return r
 end
