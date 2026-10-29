@@ -1,0 +1,5 @@
+strategy,PFEI,nsolves,sizing_passes,wall_s,final_factor_error
+input factors,0.945759,0,1,0.565,0.062313
+every,0.899251,16,1,22.957,0.000000
+trust,0.899208,2,1,2.908,0.000234
+outer,0.899330,4,3,6.233,0.000020

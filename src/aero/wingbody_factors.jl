@@ -80,7 +80,7 @@ function fuselage_mesh(fuse; nx::Int = 48, nθ::Int = 16, xfine = nothing)
         lc = x2 - x1
         xa = clamp(xfine[1], x1 + 0.05lc, x2 - 0.10lc)
         xb = clamp(xfine[2], xa + 0.05lc, x2 - 0.05lc)
-        nw = max(nc ÷ 3, 4); n1 = max((nc - nw) ÷ 2, 2); n2 = max(nc - nw - n1, 2)
+        nw = max(nc ÷ 2, 4); n1 = max((nc - nw) ÷ 2, 2); n2 = max(nc - nw - n1, 2)
         vcat(collect(range(x1, xa, length = n1 + 1)), collect(range(xa, xb, length = nw + 1))[2:end],
              collect(range(xb, x2, length = n2 + 1))[2:end])
     end
