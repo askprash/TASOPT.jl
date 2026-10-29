@@ -500,6 +500,18 @@ The owner asked for three things.
 
 ---
 
+## 2026-10-29 · Entry 16: solver theory document (draft)
+
+[`solver_details.md`](solver_details.md) sets out the solver in full: governing equation, Goethert transformation, integral representation, source-quad and Biot–Savart kernels with derivations, lattice and Kutta condition, carry-through and symmetry images, linear system, force and moment mapping, the TASOPT factor definitions (with the proof that $p_o b K_p$ reproduces the panel lift), and the ROM (Broyden update, trust region, implicit-differentiation formula). Each part points to its validation evidence.
+
+Two independent checks are running on the draft:
+* a citation check of the four new references (Glauert 1928, Drela 2014, Van Oosterom & Strackee 1983, Broyden 1965) and of every section and equation pointer;
+* an adversarial review (Fable model) of the mathematics against the code.
+
+Their findings, and the comparison with external codes, will be recorded in later entries.
+
+---
+
 ## References
 
 Checked on 2026-10-29 by a subagent against Crossref, NTRS, archive.org and the PDFs. Notes on what was and was not verified are in Entry 8.
