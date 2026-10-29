@@ -461,7 +461,30 @@ The owner's clarification: some slowdown is acceptable, but not a major one. So 
   * One solve per sizing: +2300–2600 %.
   * The model $T \approx 1.05\,T_\mathrm{base} + N_\mathrm{solves}\times1.35$ s reproduces the measurements to within about 1 s.
 * **The coarse mesh is unsafe.** It caused 35 weight-loop non-convergences and 23 tail-trim non-convergences in the ROM-driven optimizations, and moved the optimum. The default mesh caused none.
-* **A pre-existing bug found on the way.** `size_htail` throws while logging its non-convergence warning (`src/balance/balance.jl:655` uses `dxw` and `dSh` outside the loop that defines them). This is unrelated to this branch; noted as a follow-up.
+* **A pre-existing bug found on the way.** `size_htail` threw while logging its non-convergence warning (`src/balance/balance.jl:655` used `dxw` and `dSh` outside the loop that defines them). It had already been fixed upstream in MIT-LAE/TASOPT.jl b562a25d, which this branch did not yet include; see Entry 14.
+
+---
+
+## 2026-10-29 · Entry 14: rebased onto upstream main
+
+**The rebase.** The branch had been cut from b9be1deb. It is now rebased onto MIT-LAE/TASOPT.jl `main` at b562a25d, which brings in six upstream commits:
+* the wing engine bending-relief moment arm;
+* the wing fuel balance moment, with a refreshed regression baseline;
+* two plotting and mission-iteration fixes;
+* the `size_htail` warning-scope fix.
+
+The rebase had no conflicts. The pre-rebase tip is kept as `backup/wingbody-pre-rebase-1d7bb829`. The full suite passes: 7280 of 7280.
+
+**Effect on the numbers.** Measured on the new base:
+
+| Quantity | Before (tables in this log) | After rebase |
+|---|---:|---:|
+| default PFEI, input factors | 0.94576 | 0.94023 |
+| warm sizing time | 59 ms | 60.7 ms |
+| panel factors $f_{du,o..t}$, $f_{L_o}$, $f_{L_t}$, $d\epsilon/d\alpha$, $C_{MV_{f1}}$, $C_{L_{M_f0}}$ | 0.0093, 0.0083, 0.0048, −0.192, −0.405, 0.429, 52.8, 1.211 | 0.0092, 0.0083, 0.0048, −0.193, −0.405, 0.428, 53.1, 1.202 |
+| PFEI change with panel factors (trust ROM) | −4.9 % | −4.8 % |
+
+The factors move by less than 0.7 % (most by under 0.1 %), and the panel-factor effect on PFEI by 0.1 point. The tables in Entries 3–13 and in `summary.md` were measured on the old base. Their conclusions and relative results are unaffected; absolute PFEI values are about 0.6 % lower on the new base.
 
 ---
 
