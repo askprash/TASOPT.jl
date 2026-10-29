@@ -209,9 +209,12 @@ tail (WBT) and fuselage + tail (BT) at the flight condition of mission point
 * `fLo`, `fLt`, `CMVf1`, `CLMf0` come from the WB model; the tail enters as
   the increment WBT - WB (tail lift including what it carries onto the body),
   as in a wind-tunnel build-up.
+* `diagnostics = false` skips the BT and B models used only for the physical
+  downwash gradient `depsda_phys`.
 """
 function wingbody_factors(ac; imission::Int = 1, ip::Int = ipcruise1, nx::Int = 48, nθ::Int = 16,
-        nchord::Int = 6, ninner::Int = 6, nouter::Int = 12, ηfit = 0.9, dα = deg2rad(0.5))
+        nchord::Int = 6, ninner::Int = 6, nouter::Int = 12, ηfit = 0.9, dα = deg2rad(0.5),
+        diagnostics::Bool = true)
     wing, htail, fuse = ac.wing, ac.htail, ac.fuselage
     para = view(ac.para, :, ip, imission)
     Mach, CL, CLh = para[iaMach], para[iaCL], para[iaCLh]
@@ -274,26 +277,29 @@ function wingbody_factors(ac; imission::Int = 1, ip::Int = ipcruise1, nx::Int = 
     # alpha derivatives: WB, WBT (tail at zero incidence; derivatives are linear) and BT
     t1 = time()
     mwbt = PanelModel(body, [sw, st]; Mach = Mach)
-    mbt = PanelModel(body, [st]; Mach = Mach)
     t_extra = time() - t1
     nst = nstrips(st)
     Ltot(m, s) = body_forces(m, s).L + sum(surface_loads(m, s, k).L for k in eachindex(m.surfaces); init = 0.0)
     deriv(fn) = (fn(dα) - fn(-dα)) / (2dα)
     dLwb = deriv(a -> Ltot(mwb, solve(mwb; α = a, θ = [θw])))
     dLwbt = deriv(a -> Ltot(mwbt, solve(mwbt; α = a, θ = [θw, zeros(nst)])))
-    dLbt = deriv(a -> Ltot(mbt, solve(mbt; α = a, θ = [zeros(nst)])))
-    mb = PanelModel(body, LiftingSurface[]; Mach = Mach)
-    dLb = deriv(a -> body_forces(mb, solve(mb; α = a)).L)
     dMf = deriv(a -> body_forces(mwb, solve(mwb; α = a, θ = [θw]); xref = xref).M)
     dLt = dLwbt - dLwb                 # tail increment in presence of wing and body
-    dLt_iso = dLbt - dLb               # tail increment in presence of body only
     dCLdα = dLwbt / S
     dCLhdCL = (dLt / Sh) / dCLdα
     β = sqrt(1 - Mach^2)
     tanL, tanLh = tand(Lw.sweep), tand(Lh.sweep)
     ratio = (β + 2 / Lw.AR) / (β + 2 / Lh.AR) * sqrt(β^2 + tanL^2) / sqrt(β^2 + tanLh^2)
     depsda_equiv = 1 - dCLhdCL / ratio
-    depsda_phys = 1 - dLt / dLt_iso
+    depsda_phys = if diagnostics     # isolated tail + body, for the physical downwash gradient
+        mbt = PanelModel(body, [st]; Mach = Mach)
+        mb = PanelModel(body, LiftingSurface[]; Mach = Mach)
+        dLbt = deriv(a -> Ltot(mbt, solve(mbt; α = a, θ = [zeros(nst)])))
+        dLb = deriv(a -> body_forces(mb, solve(mb; α = a)).L)
+        1 - dLt / (dLbt - dLb)
+    else
+        NaN
+    end
     CMVf1 = dMf / dCLdα
     CLMf0 = CL - bf.M / CMVf1
     t_total = time() - t0
@@ -302,6 +308,6 @@ function wingbody_factors(ac; imission::Int = 1, ip::Int = ipcruise1, nx::Int = 
         CMVf1 = CMVf1, CLMf0 = CLMf0, po = po,
         Lbody = bf.L, Mbody = bf.M, Lwing = wl.L, Ltrefftz = lift_trefftz(mwb, sol),
         dCLdα = dCLdα, dCLwbdα = dLwb / S, twist = p, γs = γs, γt = γt, junction = (yjw, yjt),
-        spanload = (y = wl.y, l = wl.l, exposed = sw.exposed), npanels = (mwb.N, mwbt.N, mbt.N),
+        spanload = (y = wl.y, l = wl.l, exposed = sw.exposed), npanels = (mwb.N, mwbt.N),
         time_wb = t_wb, time_extra = t_extra, time_total = t_total, model = mwb, sol = sol)
 end

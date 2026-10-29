@@ -100,6 +100,7 @@ include(joinpath(__TASOPTroot__,"IO/save_model.jl"))
 
 include(joinpath(__TASOPTroot__,"IO/quicksave_load.jl"))
 include(joinpath(__TASOPTroot__,"IO/par_array_opers.jl"))
+include(joinpath(__TASOPTroot__,"sizing/wingbody_rom.jl"))
 include(joinpath(__TASOPTroot__,"IO/output_csv.jl"))
 
 include(joinpath(__TASOPTroot__,"cost/cost_est.jl"))
@@ -129,16 +130,18 @@ RSL = pSL / (ρSL * TSL)
 # ----------------------
 """
     size_aircraft(ac::aircraft; iter=35, initwgt=false, Ldebug=false,
-        printiter=true, saveOD=false)
+        printiter=true, aero_update! = nothing)
 
 sizes the given `aircraft` instance. A light wrapper around the `_size_aircraft!` function, which does the actual work.
+`aero_update!(ac, iter)`, if given, is called at the start of every weight iteration
+(see [`WingBodyROM`](@ref) for panel-updated wing-body factors).
 """
 function size_aircraft!(ac::aircraft; iter=35, initwgt=false, Ldebug=false,
-        printiter=true)
+        printiter=true, aero_update! = nothing)
 
     Ldebug && println("Max weight iterations = $iter")
     _size_aircraft!(ac, itermax = iter, initwgt = initwgt,
-        Ldebug = Ldebug, printiter = printiter)
+        Ldebug = Ldebug, printiter = printiter, aero_update! = aero_update!)
 
     #if sized properly, mark as such
     #TODO: apply logic and exit codes to make check more robust

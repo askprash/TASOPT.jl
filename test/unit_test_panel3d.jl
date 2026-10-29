@@ -10,6 +10,7 @@ using Test
 using TASOPT
 using LinearAlgebra
 using StaticArrays
+using ForwardDiff
 const p3 = TASOPT.aerodynamics
 
 # Prolate spheroid (semi-axes a along x, b) potential-flow constants.
@@ -136,5 +137,12 @@ spheroid_mesh(a, b; nx = 40, nθ = 16) = p3.revolution_mesh(
         LBW = p3.body_forces(mwb, swb; xmax = cr).L - p3.body_forces(mb, sb; xmax = cr).L
         @test LWB / LW ≈ KWB rtol = 0.01
         @test (LWB + LBW) / LW ≈ (1 + τ)^2 rtol = 0.05
+    end
+    @testset "ForwardDiff through mesh, assembly and LU" begin
+        # d(equator overspeed)/d(radius) of a compressible spheroid: AD vs central FD
+        u(b) = (m = p3.PanelModel(spheroid_mesh(4.0, b; nx = 24, nθ = 8), p3.LiftingSurface[]; Mach = 0.6);
+                p3.perturbation_velocity(m, p3.solve(m; α = 0.0), SA[0.0, 0.0, 1.5])[1])
+        h = 1e-5
+        @test ForwardDiff.derivative(u, 0.5) ≈ (u(0.5 + h) - u(0.5 - h)) / 2h rtol = 1e-5
     end
 end
