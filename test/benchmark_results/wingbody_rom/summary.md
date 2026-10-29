@@ -16,13 +16,13 @@ Can a 3-D panel model of fuselage + wing + tail, run rarely, update a cheap redu
 **Recommendation: worth pursuing, in calibrated form.**
 * Keep calibrated factor values at a reference design (hand-set, CFD or test).
 * Let the panel model supply only how they *change* with geometry (`calibrate!` in this prototype).
-* On the test path, the fixed inputs miss geometry dependence worth up to 4 % PFEI, and it moves the optimum aspect ratio.
+* On the test path, the fixed inputs miss geometry dependence worth up to 3.9 % PFEI, and it moves the optimum aspect ratio.
 
 Before the panel's absolute values are used, it needs a transonic correction and a proper wing-body junction (next steps below).
 
 The research log with every step, red test run and correction is [`research_log.md`](research_log.md). Methods are cited there. The work was reviewed adversarially at the midpoint, and the review changed several conclusions (log, Entry 10).
 
-The numbers here were measured before the branch was rebased onto upstream `main` (b562a25d). On the new base the default PFEI is 0.6 % lower, the panel factors move by less than 0.7 %, and the conclusions are unchanged (log, Entry 14).
+All numbers here are measured on the branch rebased onto upstream `main` (b562a25d), log Entry 18. The solver's theory, derivations and validation are in [`solver_details.md`](solver_details.md).
 
 ![Method](figs/fig_method.png)
 
@@ -34,13 +34,13 @@ Each hand-set factor was replaced by its panel value on the default aircraft, an
 
 | Panel value substituted | ΔPFEI | Mechanism |
 |---|---:|---|
-| $d\epsilon/d\alpha$ 0.60 → 0.43 | −1.5 % | tail area −10 % |
-| overspeeds 0.018/0.014/0.0045 → 0.0093/0.0083/0.0048 | −1.1 % | lower $M_\perp$ on the drag-rise knee; −2.3 counts wing CD |
-| $f_{L_o}$ −0.30 → −0.19 … −0.04 (bookkeeping band) | −0.9 … −2.0 % | root loading, so root $c_l$ and wing-box weight (−3 … −8 %) |
+| $d\epsilon/d\alpha$ 0.60 → 0.43 | −1.4 % | tail area −10 % |
+| overspeeds 0.018/0.014/0.0045 → 0.0092/0.0083/0.0048 | −1.1 % | lower $M_\perp$ on the drag-rise knee; −2.3 counts wing CD |
+| $f_{L_o}$ −0.30 → −0.19 … −0.04 (bookkeeping band) | −0.9 … −1.9 % | root loading, so root $c_l$ and wing-box weight (−3 … −8 %) |
 | $f_{L_t}$ −0.05 → −0.47 … −0.34 (fit-range band) | −0.9 … −0.6 % | tip point load, so wing weight −4 … −6 % |
-| $C_{MV_{f1}}$ 67.7 → 52.8 m³ | −0.3 % | tail area |
-| $C_{L_{M_f0}}$ 0.185 → 1.21 (assumes a level fuselage at cruise) | +1.0 % | trim load, +3.5 counts |
-| all eight | **−4.9 … −5.9 %** | |
+| $C_{MV_{f1}}$ 67.7 → 53.1 m³ | −0.3 % | tail area |
+| $C_{L_{M_f0}}$ 0.185 → 1.20 (assumes a level fuselage at cruise) | +0.9 % | trim load, +3.3 counts |
+| all eight | **−4.8 … −5.8 %** | |
 
 * The takeoff and landing $c_l$ ratios and all section $c_m$ inputs change PFEI by less than the 0.05 % re-sizing noise (log, Entry 3).
 * An earlier range-based ranking put overspeed first. Its ranges were my own guesses and overstated it; that ranking is kept in the log with a correction note.
@@ -149,13 +149,13 @@ Two results, from an optimizer-like path (12 steps in AR 8 → 12 and sweep 22°
 
 | Strategy | median / max \|PFEI error\| | Panel solves | AR optimum |
 |---|---|---:|---:|
-| converged panel (truth) | – | 166 | 10.54 |
-| input factors | 5.8 % / 10.2 % | 0 | 10.22 |
-| frozen at the first design | 0.90 % / 2.9 % | 1 | 10.41 |
-| one solve per evaluation | 0.025 % / 0.11 % | 36 | 10.54 |
-| **trust-region ROM** | **0.0008 % / 0.08 %** | **26** | **10.54** |
+| converged panel (truth) | – | 165 | 10.58 |
+| input factors | 5.7 % / 9.5 % | 0 | 10.27 |
+| frozen at the first design | 0.85 % / 2.7 % | 1 | 10.46 |
+| one solve per evaluation | 0.023 % / 0.13 % | 36 | 10.59 |
+| **trust-region ROM** | **0.0008 % / 0.08 %** | **26** | **10.58** |
 
-* **Fixed point.** The outer loop contracts about 10× per pass (3.8×10⁻³ → 3.0×10⁻⁴ → 2.0×10⁻⁵).
+* **Fixed point.** The outer loop contracts about 10× per pass (3.7×10⁻³ → 2.9×10⁻⁴ → 1.9×10⁻⁵).
 * **Sizing convergence.** The weight iteration converges at the same rate with factors changing inside the loop ([`figs/fig_rom_e1.png`](figs/fig_rom_e1.png)).
 * **Smoothness is the precondition.** The first fuselage mesh added and dropped stations as the wing moved. The factors then wobbled by 6×10⁻⁴ in PFEI terms, the trust radius collapsed and one gradient changed sign. A fixed-topology mesh fixed it, and a smoothness test now guards it.
 
@@ -163,12 +163,12 @@ Two results, from an optimizer-like path (12 steps in AR 8 → 12 and sweep 22°
 
 | Factor | Default (737-class) | Panel (737-class) | Default (wide-body) | Panel (wide-body) | Status |
 |---|---:|---:|---:|---:|---|
-| $f_{du,o}$ | 0.018 | 0.0093 | 0.019 | 0.0064 | converged (1 %); isolated-body definition |
-| $f_{du,s}$ | 0.014 | 0.0083 | 0.014 | 0.0059 | converged |
+| $f_{du,o}$ | 0.018 | 0.0092 | 0.019 | 0.0064 | converged (1 %); isolated-body definition |
+| $f_{du,s}$ | 0.014 | 0.0083 | 0.014 | 0.0060 | converged |
 | $f_{L_o}$ | −0.30 | −0.19 (far field −0.04) | −0.30 | −0.23 (−0.05) | **not converged near field**; band ±0.1 |
-| $f_{L_t}$ | −0.05 | −0.41 (−0.47 … −0.34) | −0.05 | −0.72 | depends on the fit range |
+| $f_{L_t}$ | −0.05 | −0.40 (−0.47 … −0.34) | −0.05 | −0.72 | depends on the fit range |
 | $d\epsilon/d\alpha$ (equivalent) | 0.60 | 0.43 | 0.60 | 0.43 | converged; linear theory |
-| $C_{MV_{f1}}$ (m³) | 67.7 | 52.8 | 211.5 | 253 | converged (2 %); ±20 % from the inputs |
+| $C_{MV_{f1}}$ (m³) | 67.7 | 53.1 | 211.5 | 256 | converged (2 %); ±20 % from the inputs |
 
 ![Spanload](figs/fig_spanload.png) ![Convergence](figs/fig_convergence.png)
 

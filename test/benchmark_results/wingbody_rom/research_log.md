@@ -532,6 +532,33 @@ Their findings, and the comparison with external codes, will be recorded in late
 
 ---
 
+## 2026-10-29 · Entry 18: all studies re-run on the rebased branch
+
+**What was re-run.** Every study except the overhead timing: sensitivity, convergence, factors, substitution, wide-body, CRM, and E1/E2. They ran on the branch rebased onto b562a25d, and the figures were regenerated from the new data. `summary.md` now quotes these numbers.
+
+**Timings are unusable.** The external-code cross-check was running at the same time, so wall times in these runs are inflated two- to three-fold (for example E1's `:every` took 61 s against 22 s before). The overhead study is re-run alone afterwards (Entry 19).
+
+| Quantity | Old base | New base |
+|---|---:|---:|
+| default PFEI, input factors | 0.94576 | 0.94023 |
+| sensitivity swings $f_{du,s}$ / $d\epsilon/d\alpha$ / $f_{L_o}$ / $f_{du,o}$ | 5.5 / 3.6 / 3.6 / 2.2 % | 5.4 / 3.3 / 3.5 / 2.2 % |
+| panel $f_{du,o}$, $f_{du,s}$, $f_{du,t}$ | 0.0093, 0.0083, 0.0048 | 0.0092, 0.0083, 0.0048 |
+| panel $f_{L_o}$ (far-field booking), $f_{L_t}$ | −0.192 (−0.043), −0.405 | −0.193 (−0.043), −0.405 |
+| panel $d\epsilon/d\alpha$, $C_{MV_{f1}}$, $C_{L_{M_f0}}$ | 0.429, 52.8 m³, 1.211 | 0.428, 53.1 m³, 1.202 |
+| wide-body $C_{MV_{f1}}$ (input 211.5 m³) | 253 m³ | 256 m³ |
+| all panel factors substituted | −4.9 … −5.9 % | −4.8 … −5.8 % |
+| E1 trust / `:every` / `:outer` PFEI | 0.89921 / 0.89925 / 0.89933 | 0.89488 / 0.89492 / 0.89500 |
+| E1 outer contraction per pass | 3.8e-3 → 3.0e-4 → 2.0e-5 | 3.7e-3 → 2.9e-4 → 1.9e-5 |
+| E2 trust median / max PFEI error, solves | 0.0008 / 0.08 %, 26 | 0.0008 / 0.08 %, 26 |
+| E2 AR optimum: truth / trust / input / frozen | 10.54 / 10.54 / 10.22 / 10.41 | 10.58 / 10.58 / 10.27 / 10.46 |
+| E2 re-anchors above tolerance (after the first two) | 13 of 23 | 13 of 23 |
+
+**The CRM study is unchanged.** It builds its own geometry, and the upstream fixes do not touch the aerodynamics.
+
+**Conclusion.** Every conclusion stands. The aspect-ratio optimum moves by about +0.05 for all strategies alike.
+
+---
+
 ## References
 
 Checked on 2026-10-29 by a subagent against Crossref, NTRS, archive.org and the PDFs. Notes on what was and was not verified are in Entry 8.
