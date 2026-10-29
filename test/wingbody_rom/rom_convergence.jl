@@ -69,7 +69,8 @@ function e2()
     path = [(8.0 + 4.0 * t + 0.4 * sin(5t), 22.0 + 10.0 * t) for t in range(0, 1, length = n)]
     probes = (0.0, 1e-2, -1e-2)    # relative AR steps: point and central-difference probes
     rows = String["step,probe,AR,sweep,strategy,PFEI,PFEI_err_pct,factor_err_true,indicator,nsolves_cum,wall_s"]
-    roms = Dict(:trust => TASOPT.WingBodyROM(mode = :trust), :outer1 => nothing, :frozen => nothing, :input => nothing)
+    roms = Dict(:trust => TASOPT.WingBodyROM(mode = :trust), :outer1 => nothing, :frozen => nothing, :input => nothing,
+                :calibrated => TASOPT.WingBodyROM(mode = :trust))
     nsol = Dict(k => 0 for k in keys(roms))
     Ffrozen = nothing
     for (k, (AR0, sw)) in enumerate(path), (ip, dp) in enumerate(probes)
@@ -107,6 +108,18 @@ function e2()
         ind = rom.anchored ? maximum(abs.(TASOPT.wingbody_geometry(a) .- rom.g0)) / rom.radius : NaN
         push!(rows, @sprintf("%d,%d,%.5f,%.3f,trust,%.6f,%.5f,%.6f,%.4f,%d,%.3f", k, ip, AR, sw, a.parm[imPFEI],
             100 * (a.parm[imPFEI] / Pt - 1), TASOPT.factor_error(TASOPT.current_factor_vector(a), Ft), ind, rom.nsolves, t))
+        # calibrated ROM: input factors at the first design, panel-predicted changes elsewhere.
+        # PFEI_err_pct holds the difference from the input-factor sizing at this design.
+        rc = roms[:calibrated]
+        Pin = parse(Float64, split(rows[end-3], ',')[6])
+        if !rc.anchored
+            a0 = design(path[1]...); size_aircraft!(a0; printiter = false); TASOPT.calibrate!(rc, a0)
+        end
+        a = design(AR, sw)
+        t = @elapsed size_aircraft!(a; printiter = false, aero_update! = rc)
+        Fin = TASOPT.current_factor_vector(design(AR, sw))
+        push!(rows, @sprintf("%d,%d,%.5f,%.3f,calibrated,%.6f,%.5f,%.6f,,%d,%.3f", k, ip, AR, sw, a.parm[imPFEI],
+            100 * (a.parm[imPFEI] / Pin - 1), TASOPT.factor_error(TASOPT.current_factor_vector(a), Fin), rc.nsolves, t))
     end
     write(joinpath(OUT, "rom_e2.csv"), join(rows, "\n") * "\n")
     rom = roms[:trust]

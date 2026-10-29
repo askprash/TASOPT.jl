@@ -63,7 +63,10 @@ the wing-body factor vector. `mesh` is passed to `wingbody_factors`.
 """
 function panel_factor_vector(ac; mesh = (;), ip = ipcruise1)
     M = ac.para[iaMach, ip, 1]
-    body = aerodynamics.fuselage_mesh(ac.fuselage; nx = get(mesh, :nx, 48), nθ = get(mesh, :nθ, 16))
+    w = ac.wing.layout
+    xroot = w.box_x - w.spar_box_x_c * w.root_chord
+    body = aerodynamics.fuselage_mesh(ac.fuselage; nx = get(mesh, :nx, 48), nθ = get(mesh, :nθ, 16),
+        xfine = (xroot - 0.2w.root_chord, xroot + 1.2w.root_chord))
     fdu = aerodynamics.fuselage_overspeed(ac.fuselage, ac.wing, M; mesh = body)
     f = aerodynamics.wingbody_factors(ac; ip = ip, diagnostics = false, mesh...)
     return [fdu..., f.fLo, f.fLt, f.depsda, f.CMVf1, f.CLMf0]
@@ -95,13 +98,15 @@ Pass it to [`size_aircraft_wingbody!`](@ref), or directly as
 `size_aircraft!(ac; aero_update! = rom)` for the `:every` and `:trust` modes.
 
 `radius` is the trust radius in the ∞-norm of `wingbody_geometry` (about a 5 %
-relative change by default); `tol` is the accepted `factor_error`. The ROM
-keeps its anchor and Jacobian between calls, so one object can serve a whole
-optimization.
+relative change by default), never reduced below `rmin`; `tol` is the accepted
+`factor_error`. The ROM keeps its anchor and Jacobian between calls, so one
+object can serve a whole optimization. See [`calibrate!`](@ref) to keep
+calibrated input factors at a reference design.
 """
 mutable struct WingBodyROM
     mode::Symbol
     radius::Float64
+    rmin::Float64            # floor on the trust radius
     tol::Float64
     mesh::NamedTuple
     g0::Vector{Float64}
@@ -109,15 +114,17 @@ mutable struct WingBodyROM
     J::Matrix{Float64}
     anchored::Bool
     glast::Vector{Float64}   # geometry at the previous hook call
+    offset::Vector{Float64}  # added to panel factors (calibration), zero by default
     nsolves::Int
     ncalls::Int
     log::Vector{NamedTuple}
 end
 
-function WingBodyROM(; mode::Symbol = :trust, radius = 0.05, tol = 2e-4, mesh = (;))
+function WingBodyROM(; mode::Symbol = :trust, radius = 0.05, rmin = 0.01, tol = 2e-4, mesh = (;))
     mode in (:every, :outer, :trust) || error("WingBodyROM mode must be :every, :outer or :trust")
     nF = length(WB_FACTOR_NAMES)
-    return WingBodyROM(mode, radius, tol, mesh, Float64[], zeros(nF), zeros(nF, 0), false, Float64[], 0, 0, NamedTuple[])
+    return WingBodyROM(mode, radius, rmin, tol, mesh, Float64[], zeros(nF), zeros(nF, 0), false,
+        Float64[], zeros(nF), 0, 0, NamedTuple[])
 end
 
 "Predicted factors at geometry `g`."
@@ -136,7 +143,7 @@ function anchor!(rom::WingBodyROM, ac, g)
         ss = sum(abs2, s)
         ss > 0 && (rom.J .+= ((F .- Fp) * s') ./ ss)
         if err > rom.tol
-            rom.radius /= 2
+            rom.radius = max(rom.radius / 2, rom.rmin)
         elseif err < rom.tol / 4
             rom.radius = min(2rom.radius, 0.4)
         end
@@ -167,8 +174,24 @@ function (rom::WingBodyROM)(ac, iter)
     else
         predict(rom, g)
     end
-    apply_factor_vector!(ac, F)
+    apply_factor_vector!(ac, F .+ rom.offset)
     return nothing
+end
+
+"""
+    calibrate!(rom, ac)
+
+Anchors `rom` with a panel solve at the current (sized) design of `ac` and sets
+an additive offset so that the factors applied there equal the factors `ac`
+already holds (e.g. hand-calibrated inputs). Away from that design the panel
+model then supplies only the *change* of each factor with geometry.
+"""
+function calibrate!(rom::WingBodyROM, ac)
+    Fin = current_factor_vector(ac)
+    rom.offset .= 0
+    F = anchor!(rom, ac, wingbody_geometry(ac))
+    rom.offset .= Fin .- F
+    return rom
 end
 
 """
@@ -189,7 +212,7 @@ function size_aircraft_wingbody!(ac, rom::WingBodyROM; tol = rom.tol, maxouter::
     if rom.mode == :outer
         F = panel_factor_vector(ac; mesh = rom.mesh); rom.nsolves += 1
         for k in 1:maxouter
-            apply_factor_vector!(ac, F)
+            apply_factor_vector!(ac, F .+ rom.offset)
             size_aircraft!(ac; printiter = printiter)
             Fnew = panel_factor_vector(ac; mesh = rom.mesh); rom.nsolves += 1
             err = factor_error(Fnew, F)
