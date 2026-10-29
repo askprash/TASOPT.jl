@@ -442,6 +442,29 @@ The concise report is [`summary.md`](summary.md). In short:
 
 ---
 
+## 2026-10-29 · Entry 13: wall-time overhead and the cost of each choice
+
+The owner's clarification: some slowdown is acceptable, but not a major one. So the cost has to be stated against today's baseline, in seconds and percent, for each design choice. Script: [`overhead.jl`](../../wingbody_rom/overhead.jl). The tables are in [`summary.md`](summary.md), Section 2a.
+
+* **Components.** One panel update takes 0.28, 1.35 and 6.5 s for 440, 888 and 1960 unknowns. The ROM call costs 0.9 µs per sizing iteration.
+  * The breakdown shows the fuselage self-influence block is assembled three times per update. Reusing it should save about 45 % *(est.)*.
+* **One sizing** (baseline 0.059 s).
+  * Trust ROM inside its radius: +3 ms (+5 %).
+  * One re-solve: +1.3 s.
+  * Fresh ROM: +2.7 s.
+  * Once per sizing: +1.35 s.
+  * Outer fixed point: +5.5 s.
+  * Every iteration: +21.7 s.
+* **Optimizations.**
+  * SLSQP with FD gradients: +7.6 s (+106 %, calibrated) and +9.7 s (+135 %, uncalibrated) over a 7.2 s baseline.
+  * BOBYQA: +4.3 s (+221 %) and +15.2 s (+787 %) over a 1.9 s baseline.
+  * One solve per sizing: +2300–2600 %.
+  * The model $T \approx 1.05\,T_\mathrm{base} + N_\mathrm{solves}\times1.35$ s reproduces the measurements to within about 1 s.
+* **The coarse mesh is unsafe.** It caused 35 weight-loop non-convergences and 23 tail-trim non-convergences in the ROM-driven optimizations, and moved the optimum. The default mesh caused none.
+* **A pre-existing bug found on the way.** `size_htail` throws while logging its non-convergence warning (`src/balance/balance.jl:655` uses `dxw` and `dSh` outside the loop that defines them). This is unrelated to this branch; noted as a follow-up.
+
+---
+
 ## References
 
 Checked on 2026-10-29 by a subagent against Crossref, NTRS, archive.org and the PDFs. Notes on what was and was not verified are in Entry 8.

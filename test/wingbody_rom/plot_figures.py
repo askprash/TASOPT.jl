@@ -176,7 +176,49 @@ def rom_e2():
     fig.savefig(FIG / "fig_rom_e2.png")
 
 
-FIGS = {"rom_e1": rom_e1, "rom_e2": rom_e2, "sensitivity": sensitivity, "spanload": spanload, "convergence": convergence, "crm": crm}
+def overhead():
+    b = pd.read_csv(RES / "overhead_components_sizing.csv")
+    o = pd.read_csv(RES / "overhead_optimization.csv")
+    base = b[b.section == "A"].seconds.iloc[0]
+    fig, axs = plt.subplots(1, 2, figsize=(10.0, 3.8), gridspec_kw={"width_ratios": [1.25, 1]})
+    ax = axs[0]
+    sz = b[(b.section == "B") & (b["mesh"] == "default")]
+    labels = ["plain sizing (baseline)"] + list(sz.case)
+    vals = [base] + list(sz.seconds)
+    cols = ["0.45"] + [COL["trust"] if c.startswith("trust") else COL["outer1"] if "lagged" in c else
+                       COL["every"] for c in sz.case]
+    y = range(len(vals))[::-1]
+    ax.barh(list(y), vals, color=cols)
+    ax.set_yticks(list(y)); ax.set_yticklabels(labels, fontsize=8)
+    ax.set_xscale("log"); ax.set_xlabel("wall time for one sizing (s), default mesh")
+    for yi, v, n in zip(y, vals, [0] + list(sz.panel_solves)):
+        ax.text(v * 1.1, yi, f"{v:.2f} s ({100 * (v / base - 1):+.0f} %, {int(n)} solves)", va="center", fontsize=7.5)
+    ax.set_xlim(0.03, 400)
+    ax.set_title("(a) one sizing", fontsize=9.5)
+    ax = axs[1]
+    oo = o[o["mesh"] == "default"]
+    algs = ["LD_SLSQP", "LN_BOBYQA"]; strats = ["baseline", "trust ROM calibrated", "trust ROM", "one solve per sizing (lagged)"]
+    names = {"baseline": "baseline", "trust ROM calibrated": "trust ROM calibrated", "trust ROM": "trust ROM",
+             "one solve per sizing (lagged)": "one solve per sizing"}
+    sc = {"baseline": "0.45", "trust ROM calibrated": "#56B4E9", "trust ROM": COL["trust"], "one solve per sizing (lagged)": COL["outer1"]}
+    w = 0.2
+    for k, st in enumerate(strats):
+        v = [oo[(oo.algorithm == a) & (oo.strategy == st)].seconds.iloc[0] for a in algs]
+        xs = [i + (k - 1.5) * w for i in range(len(algs))]
+        ax.bar(xs, v, w, color=sc[st], label=names[st])
+        for xi, vi in zip(xs, v):
+            ax.text(xi, vi * 1.08, f"{vi:.0f}", ha="center", fontsize=7)
+    ax.set_yscale("log"); ax.set_ylabel("optimization wall time (s)")
+    ax.set_xticks(range(len(algs)))
+    ax.set_xticklabels(["SLSQP, FD gradients\n(119 baseline sizings)", "BOBYQA\n(31 baseline sizings)"], fontsize=8)
+    ax.set_title("(b) optimization over AR, sweep, $C_L$", fontsize=9.5)
+    ax.legend(frameon=False, fontsize=7.5, loc="upper left")
+    ax.set_ylim(1, 3000)
+    fig.tight_layout()
+    fig.savefig(FIG / "fig_overhead.png")
+
+
+FIGS = {"overhead": overhead, "rom_e1": rom_e1, "rom_e2": rom_e2, "sensitivity": sensitivity, "spanload": spanload, "convergence": convergence, "crm": crm}
 if __name__ == "__main__":
     for name in (sys.argv[1:] or FIGS):
         FIGS[name]()
