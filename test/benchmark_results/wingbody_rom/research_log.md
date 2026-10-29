@@ -488,6 +488,15 @@ The factors move by less than 0.7 % (most by under 0.1 %), and the panel-factor 
 
 ---
 
+## 2026-10-29 · Entry 15: plan for the rebased branch
+
+The owner asked for three things.
+1. **Re-run every study on the rebased branch.** That means sensitivity, convergence, factors, substitution, CRM, ROM experiments and overhead, refreshing all tables and figures. The timing-sensitive overhead study runs last and alone.
+2. **Cross-check against established 3-D panel codes.** FLOWPanel.jl handles bodies and VortexLattice.jl handles lifting surfaces. The cross-check runs in a sibling worktree (`../wingbody-crosscheck`, branch `claude/wingbody-crosscheck`) with its own Julia environment, so their dependencies never enter TASOPT's `Project.toml`. The deliverable is a test that shows the in-house solver gives the same answers.
+3. **A solver-theory document** (`solver_details.md`). It covers the equations, the derivations, and the evidence that each part is right, with checked citations.
+
+---
+
 ## References
 
 Checked on 2026-10-29 by a subagent against Crossref, NTRS, archive.org and the PDFs. Notes on what was and was not verified are in Entry 8.
