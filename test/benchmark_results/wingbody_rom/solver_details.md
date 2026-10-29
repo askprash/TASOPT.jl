@@ -24,7 +24,8 @@ Equation numbers are local to this document. References are listed at the end. T
 
 **Notation.**
 * Coordinates: $x$ points aft, $y$ to starboard, $z$ up.
-* Freestream speed $V_\infty$ is taken as 1, and density $\rho$ as 1, so $q_\infty = \tfrac12$.
+* The axial component of the freestream is taken as 1, and density $\rho$ as 1. The onset velocity is then $(1,0,\tan\alpha)$; in the stretched frame it is $(1,0,\beta\tan\alpha)$.
+* Pressures and Kutta–Joukowski forces are normalised by $\tfrac12|\mathbf V'_\infty|^2 = \tfrac12(1+\beta^2\tan^2\alpha)$. This differs from $q_\infty$ by a term of order $\beta^2\alpha^2$, which is neglected.
 * Forces and moments are quoted divided by $q_\infty$ (units of m² and m³).
 * Primed quantities belong to the stretched, incompressible problem of Section 2.
 * $\beta = \sqrt{1-M_\infty^2}$.
@@ -44,7 +45,11 @@ $$(\mathbf V_\infty + \nabla\phi)\cdot\mathbf n = 0 .$$
 3. **Decay**: $\nabla\phi \to 0$ far upstream and far to the side.
 4. **Force-free wake**: the wake carries no load. Here it is taken flat and aligned with $+x$ (Section 5.3).
 
-Lift is linear in $\alpha$ and in the wing incidences, which is consistent with linear theory. Only the body pressures keep second-order velocity terms (Section 8.1).
+The singularity strengths are linear in $\tan\alpha$ and in the wing incidences. Two kinds of load are not linear:
+* body pressures, which keep the quadratic velocity terms (Section 8.1);
+* the near-field Kutta–Joukowski lattice loads, which use the full local velocity (Section 8.2) and are therefore quadratic in $\Gamma$.
+
+On the elliptic-wing test, doubling $\alpha$ from 2° changes the near-field lift by $-0.49$ % relative to linear. The far-field lift changes by $+0.24$ %, the $\tan$ effect.
 
 ## 2. Compressibility: the Goethert transformation
 
@@ -93,7 +98,10 @@ $$
 * tangency on the body is imposed exactly in the stretched frame;
 * body pressures use the exact incompressible Bernoulli equation in that frame before the $1/\beta^2$ scaling (Section 8.1).
 
-These choices are what make the Munk moment of a body come out right (Section 9). The Kutta–Joukowski loads use the stretched-frame axial velocity $1+u'$ rather than $1+u'/\beta^2$, another second-order difference (Section 12).
+These choices are what make the Munk moment of a body come out right (Section 9). Three more second-order differences:
+* the Kutta–Joukowski loads use the stretched-frame axial velocity $1+u'$ rather than $1+u'/\beta^2$;
+* the onset and the right-hand side carry $\tan\alpha$ rather than $\alpha$;
+* the normalisation by $|\mathbf V'_\infty|^2$ noted above.
 
 ## 3. Integral representation
 
@@ -118,7 +126,7 @@ where $\Omega$ is the solid angle the panel subtends at $\mathbf P$. It is posit
 $$
 \tan\frac{\Omega_\triangle}{2} = \frac{\mathbf a_1\cdot(\mathbf a_2\times\mathbf a_3)}{a_1a_2a_3 + (\mathbf a_1\cdot\mathbf a_2)\,a_3 + (\mathbf a_1\cdot\mathbf a_3)\,a_2 + (\mathbf a_2\cdot\mathbf a_3)\,a_1} . \tag{4.3}
 $$
-It is evaluated with the two-argument arctangent, so it holds on both sides of the panel and is exact for any position of $\mathbf P$.
+It is evaluated with the two-argument arctangent, so it holds on both sides of the panel and is exact for any position of $\mathbf P$. Note the sign convention: [18] uses vectors from the field point to the vertices ($\mathbf v_k-\mathbf P$), which flips the sign of the numerator. With $\mathbf a_k = \mathbf P-\mathbf v_k$ as here, $\Omega>0$ on the side $\mathbf n$ points to (checked: $V_n = \pm\sigma/2$ just above and below a panel).
 * As $\mathbf P$ approaches the panel from the outside, $\Omega \to 2\pi$ and $V_n \to \sigma/2$. That limit is used directly for a panel's influence on its own centroid (`self = true`).
 
 **Tangential components.** $\nabla_P(1/R) = -\nabla_Q(1/R)$. The in-plane gradient theorem $\int_S\nabla_\parallel f\,dA = \oint_{\partial S} f\,\boldsymbol\nu\,ds$, with $\boldsymbol\nu$ the outward in-plane edge normal, then gives
@@ -172,7 +180,7 @@ The trailing legs leave the trailing edge in $+x$ and stay in the plane of the s
 ### 6.1 Carry-through
 
 The lattice continues from the body side to the symmetry plane. The strips with mid-span inside the body, $y < y_j$, form the *carry-through*. Two closures are implemented:
-* **Constant circulation (`carry = :constant`, default).** Each carry-through panel takes the circulation of the corresponding panel of the first exposed strip: $\Gamma_{i,\mathrm{carry}} = \Gamma_{i,\mathrm{junction}}$. The trailing legs of neighbouring strips then cancel exactly, so no vorticity is shed inside the body. The carry-through panels have no control points. In the far wake the circulation is constant across $|y|<y_j$.
+* **Constant circulation (`carry = :constant`, default).** Each carry-through panel takes the circulation of the corresponding panel of the first exposed strip: $\Gamma_{i,\mathrm{carry}} = \Gamma_{i,\mathrm{junction}}$. The trailing legs of neighbouring strips then cancel exactly, so no vorticity is shed inside the body. Exactness requires the carry-through strips to share the junction strip's chord and leading edge, which holds when $y_j \le b_o/2$ (true for both aircraft studied). If the junction lay beyond the constant-chord centre section, the legs would follow different tapered edges and cancel only approximately. The carry-through panels have no control points. In the far wake the circulation is constant across $|y|<y_j$.
 * **Tangency (`carry = :tangency`).** The carry-through panels are free unknowns with control points inside the body.
 
 The constant closure reproduces the slender-body interference factor $K_{W(B)}$ to 0.1 % (Section 9). It overpredicts the body's carry-over lift $K_{B(W)}$ by 9–20 %. The tangency closure is worse on both counts.
@@ -199,7 +207,7 @@ $$
 
 **Precomputed velocities.** The velocity matrices at the body centroids, $\mathsf V^{B}\in\mathbb R^{3\times N_b\times N}$, and at the bound-vortex midpoints, $\mathsf V^{M}$, are stored. Forces then cost $O(N^2)$ per solution.
 
-**Types.** All routines are generic in the number type. Dual numbers propagate through mesh generation, assembly, LU and post-processing, so ForwardDiff derivatives are exact (tested).
+**Types.** All routines are generic in the number type. A ForwardDiff test confirms that dual numbers propagate exactly through mesh generation, assembly, LU, solve and off-body velocity. The factor extraction of Section 10 (KKT solve, rescaling loop) is written generically but has not been tested with dual numbers.
 
 ## 8. Forces and moments
 
@@ -222,7 +230,7 @@ $$
 $$
 * **Strip loading.** The strip's lift per unit span is $\ell_j = \sum_i F_{z,ij}/\Delta y_j$.
 * **Exposed lift.** $L_W$ sums the exposed strips only. The carry-through segments lie inside the body, so their Kutta–Joukowski force is not a force on any physical surface. Their effect appears in the body pressures instead.
-* **Moments.** These use the bound-segment midpoints as arms.
+* **Moments.** These use the bound-segment midpoints as arms. Unlike the body moment (2.6), the lattice moment keeps only the $x$-arm term $-(x'-x'_r)F'_z$ and drops $z\,F_x$. That is small for surfaces near the moment-reference height, but not zero for a low wing.
 
 ### 8.3 Far-field lift and span efficiency
 
@@ -238,31 +246,32 @@ The factors are 2 for $\rho V/q$ and 2 for the image.
 
 ## 9. Evidence that the solver is right
 
-**Analytic and limit cases.** Tests: `test/unit_test_panel3d.jl`, 23 checks. Each compares with an independent analytic or limit result, at stated resolution.
+**Analytic and limit cases.** Tests: `test/unit_test_panel3d.jl`, 23 checks. The "Measured" column is the error on the test's own mesh, re-measured independently by the reviewer of this document. The "Tolerance" column is the test's pass threshold. Rows marked *self-consistency* compare the code with itself (mapping, linearity, transfer) rather than with an independent result.
 
-| Check | Reference | What it exercises | Result (tolerance) |
-|---|---|---|---|
-| Source quad far field | point source $\mathbf V = A\,\mathbf r/(4\pi r^3)$ | (4.2)–(4.4), signs | < 0.1 % (0.2 %) |
-| $V_n$ just above a panel | limit $\sigma/2$ | (4.3) branch | $10^{-4}$ |
-| Sphere surface speed | $\tfrac32\sin\theta$ [9] | body assembly, images, LU | max 1.2 %, rms 0.4 % at 40×20 (1.5 %, 0.5 %) |
-| Prolate spheroid overspeed, fineness 10 | $u_{\max} = k_1 = \alpha_0/(2-\alpha_0)$, with $\alpha_0 = \frac{2(1-e^2)}{e^3}\bigl(\tfrac12\ln\tfrac{1+e}{1-e}-e\bigr)$ [9] | axial perturbation | 1 % (2 %) |
-| Same at $M=0.8$ | Goethert: analytic $u'$ of the stretched spheroid, ÷β² [4, 9] | (2.1)–(2.3) | 2 % (3 %) |
-| Munk moment, $\alpha = 4°$ | $M/q = \mathcal V(k_2-k_1)\sin 2\alpha$ [8, 9] | (8.1) with quadratic terms | 3 % |
-| Munk moment at $M=0.7$ | the same on the stretched spheroid at $\alpha'$ | (2.4), (2.6) | 3 % |
-| Elliptic wing, AR 8 | Helmbold $C_{L_\alpha} = 2\pi A/(2+\sqrt{A^2+4})$ [7] | lattice, Kutta condition | −2 % (3 %; the formula itself is approximate) |
-| Lifting-line bound | $C_{L_\alpha} < 2\pi A/(A+2)$ | lattice | holds |
-| Near-field = far-field lift, lone wing | Kutta–Joukowski theorem | (8.2) against (8.3) | 1 % |
-| Span efficiency of elliptic wing | $e = 1$ | Trefftz plane | 0.98–1.03 |
-| Prandtl–Glauert identity | $C_L(M)$ = $C_L$ of stretched wing at $\beta\alpha$, ÷β | (2.1)–(2.6), independent geometry path | $10^{-8}$ |
-| $\alpha$/incidence equivalence, linearity | $L(\theta{=}a) = L(\alpha{=}a)$; $L(2\theta) = 2L(\theta)$ | (7.1) right-hand side | $10^{-6}$, $10^{-12}$ |
-| Moment transfer, body and wing, $M = 0.7$ | $M(x_1) = M(0) + x_1L$ | (2.6), (8.2) | $10^{-10}$ |
-| Slender wing-body $K_{W(B)}$, $\tau = 0.3$ | $\frac{2}{\pi}\frac{(1+\tau^4)[\frac12\tan^{-1}\frac12(\frac1\tau-\tau)+\frac\pi4]-\tau^2[(\frac1\tau-\tau)+2\tan^{-1}\tau]}{(1-\tau)^2}$ [5, Eq. 14] | wing in presence of body | 0.1 % (1 %) |
-| Slender wing-body $K_{B(W)}$ | $(1+\tau)^2 - K_{W(B)}$ [5, Eq. 21] | body carry-over | known bias +9–20 %, pinned in $[1, 1.25]$ |
-| ForwardDiff through mesh, assembly, LU | central difference | differentiability | $10^{-5}$ |
+| Check | Reference | What it exercises | Measured | Tolerance |
+|---|---|---|---:|---:|
+| Source quad far field | point source $\mathbf V = A\,\mathbf r/(4\pi r^3)$ | (4.2)–(4.4), signs | < 0.1 % | 0.2 % |
+| $V_n$ just above a panel | limit $\sigma/2$ | (4.3) sign and branch | $10^{-7}$ | $10^{-4}$ |
+| Sphere surface speed, 40×20 | $\tfrac32\sin\theta$ [9] | body assembly, images, LU | max 1.2 %, rms 0.4 % | 1.5 %, 0.5 % |
+| Prolate spheroid overspeed, fineness 10, 60×12 | $u_{\max} = k_1 = \alpha_0/(2-\alpha_0)$, with $\alpha_0 = \frac{2(1-e^2)}{e^3}\bigl(\tfrac12\ln\tfrac{1+e}{1-e}-e\bigr)$ [9] | axial perturbation | −1.0 % | 2 % |
+| Same at $M=0.8$ | Goethert: analytic $u'$ of the stretched spheroid, ÷β² [4, 9] | (2.1)–(2.3) | −2.0 % | 3 % |
+| Munk moment, $\alpha = 4°$ | $M/q = \mathcal V(k_2-k_1)\sin 2\alpha$ [8, 9] | (8.1) with quadratic terms | 0.9 % | 3 % |
+| Munk moment at $M=0.7$ | the same on the stretched spheroid at $\alpha'$ | (2.4), (2.6) | 0.16 % | 3 % |
+| Elliptic wing, AR 8 | Helmbold $C_{L_\alpha} = 2\pi A/(2+\sqrt{A^2+4})$ [7] (approximate formula) | lattice, Kutta condition | −1.6 % | 3 % |
+| Lifting-line bound | $C_{L_\alpha} < 2\pi A/(A+2)$ | lattice | holds | – |
+| Near-field = far-field lift, lone wing | Kutta–Joukowski theorem | (8.2) against (8.3) | 0.12 % | 1 % |
+| Span efficiency of elliptic wing | $e = 1$ | Trefftz plane | 1.020 | 0.98–1.03 |
+| Prandtl–Glauert identity | *self-consistency*: $C_L(M)$ equals $C_L$ of the wing built stretched, at $\beta\alpha$, ÷β | `_stretch`, the β factors of (2.3)–(2.6) | $10^{-8}$ | $10^{-8}$ |
+| $\alpha$/incidence equivalence, linearity | *self-consistency*: $L(\theta{=}a) = L(\alpha{=}a)$; $L(2\theta) = 2L(\theta)$ | (7.1) right-hand side | $<10^{-6}$ | $10^{-6}$, $10^{-12}$ |
+| Moment transfer, body and wing, $M = 0.7$ | *self-consistency*: $M(x_1) = M(0) + x_1L$ | (2.6), (8.2) | $<10^{-10}$ | $10^{-10}$ |
+| Slender wing-body $K_{W(B)}$, $\tau = 0.3$ | $\frac{2}{\pi}\frac{(1+\tau^4)[\frac12\tan^{-1}\frac12(\frac1\tau-\tau)+\frac\pi4]-\tau^2[(\frac1\tau-\tau)+2\tan^{-1}\tau]}{(1-\tau)^2}$ [5, Eq. 14] | wing in presence of body | −0.03 % | 1 % |
+| Slender wing-body $K_{B(W)}$ | $(1+\tau)^2 - K_{W(B)}$ [5, Eq. 21] | body carry-over | +11 % (known bias) | ratio in $[1, 1.25]$ |
+| ForwardDiff through mesh, assembly, LU | central difference | differentiability | $<10^{-5}$ | $10^{-5}$ |
 
 **Mesh convergence on the TASOPT aircraft** (440 to 3452 unknowns, research log Entry 10).
-* Overspeeds, $dC_{L_h}/dC_L$ and $C_{MV_{f1}}$ converge within 1–2 %.
-* The tip rolloff converges within 7 %.
+* Overspeeds and $dC_{L_h}/dC_L$ converge within 1 %.
+* $C_{MV_{f1}}$ stays within 2 %, but not monotonically: 53.1, 52.4, 53.3 m³ over the three finest levels.
+* The tip rolloff moves 7.7 % from the default to the finest mesh.
 * The near-field lift carryover does not converge (Section 12).
 
 **Smoothness in geometry.** Factors move smoothly as the wing translates: the midpoint deviation is below $2\times10^{-5}$ in PFEI-weighted units (`unit_test_wingbody_factors.jl`). The fuselage mesh keeps a fixed topology to make this hold (Section 10.1).
@@ -286,7 +295,7 @@ $$
 
 **Fuselage mesh.** Stations are grouped into fixed-count blocks:
 * a cosine-clustered nose block;
-* three cylinder blocks — ahead of, over and behind the wing root, the middle one covering $[x_{LE}-0.2c_o,\ x_{LE}+1.2c_o]$;
+* three cylinder blocks — ahead of, over and behind the wing root. The middle one covers $[x_{LE}-0.2c_o,\ x_{LE}+1.2c_o]$, clamped to $[x_1+0.05\ell_c,\ x_2-0.05\ell_c]$ with $\ell_c = x_2-x_1$, so that every block keeps a positive length;
 * a cosine-clustered tail block.
 
 Station *counts* never change with geometry; only positions move. That keeps the factors differentiable.
@@ -327,6 +336,8 @@ $$
 \begin{pmatrix} 2\mathsf A^{\mathsf T}\mathsf A & \mathsf C^{\mathsf T}\\ \mathsf C & 0\end{pmatrix}\begin{pmatrix}\mathbf z\\ \lambda\end{pmatrix} = \begin{pmatrix}2\mathsf A^{\mathsf T}\mathbf r_0\\ d\end{pmatrix}. \tag{10.5}
 $$
 
+Note that $p_o$ (Section 10.4) is also fitted only over $\eta\le\eta_\mathrm{fit}$. Both choices drive the sensitivity of $f_{L_t}$ to $\eta_\mathrm{fit}$ (Section 12).
+
 **Near-field rescaling.** The factors are built from *near-field* loads (Section 10.4), which differ from the far-field lift by about 2 %. So the incidences are then rescaled. The scalar update
 $$k = \frac{L^\star - L_\mathrm{nf}(\mathbf 0)}{L_\mathrm{nf}(\mathbf p) - L_\mathrm{nf}(\mathbf 0)},\qquad \mathbf p \leftarrow k\,\mathbf p,$$
 is applied three times, so that $L_\mathrm{nf} = L_B + L_W = L^\star$; the test tolerance is 0.2 %.
@@ -364,7 +375,7 @@ Hence $p_o b K_p = L_\mathrm{c}+L_\mathrm{in}+L_\mathrm{out} = L_B + L_W$ identi
 
 The tail is treated as a wind-tunnel build-up. Its lift is the increment between the wing-body-tail (WBT) and wing-body (WB) models:
 $$\Delta L_t(\alpha) = L_\mathrm{WBT}(\alpha) - L_\mathrm{WB}(\alpha),$$
-which includes the lift the tail carries onto the tail cone. Derivatives are central differences with $\delta\alpha = 0.5°$. The system is linear in $\alpha$, so they are exact apart from the quadratic body-pressure terms. Then
+which includes the lift the tail carries onto the tail cone. Derivatives are central differences with $\delta\alpha = 0.5°$, taken about the cruise solution. The singularity strengths are linear in $\tan\alpha$, but the near-field loads are quadratic (Section 1), so these are finite-difference derivatives of the near-field loads, accurate to $O(\delta\alpha^2)$. Then
 $$
 \frac{dC_{L_h}}{dC_L} = \frac{\bigl(d\Delta L_t/d\alpha\bigr)/S_h}{\bigl(dL_\mathrm{WBT}/d\alpha\bigr)/S}. \tag{10.8}
 $$
@@ -404,19 +415,25 @@ $$
 $$
 e = \sum_i w_i\,\bigl|F_i^\mathrm{panel}(\mathbf g) - F_i^\mathrm{ROM}(\mathbf g)\bigr|,\qquad w_i = \frac{|\partial\,\mathrm{PFEI}/\partial F_i|}{\mathrm{PFEI}}, \tag{11.2}
 $$
-so to first order $e$ is the fractional PFEI error the ROM would have caused.
+so $e$ is a first-order *upper bound* on the fractional PFEI error the ROM would have caused, because the absolute values ignore cancellation. The weights in `wingbody_rom.jl` come from the sensitivity run on the pre-rebase design; on the rebased design they differ by about 2.5 %, which is immaterial for an indicator.
 
 **Jacobian update.** The Jacobian is learnt from successive solves by Broyden's rank-one ("good") update [19]:
 $$
 \mathsf J \leftarrow \mathsf J + \frac{\bigl(\mathbf F^\mathrm{panel} - \mathbf F^\mathrm{ROM}\bigr)\,\mathbf s^{\mathsf T}}{\mathbf s^{\mathsf T}\mathbf s},\qquad \mathbf s = \mathbf g - \mathbf g_0, \tag{11.3}
 $$
-This is the minimum-norm change that makes the model exact at the newest point.
+This is the minimum-norm change that makes the model exact at the newest point. The Jacobian starts at $\mathsf J_0 = 0$. After $k$ anchors it has rank at most $k$ in a 16-dimensional space, so early predictions are zero-order. On the E2 path this made the first step's finite-difference gradient equal to that of frozen factors.
 
 **Trust region.** In the ∞-norm, with radius $r$:
 * if $e>\epsilon$, then $r \leftarrow \max(r/2,\ r_\mathrm{min})$;
 * if $e<\epsilon/4$, then $r\leftarrow\min(2r,\ 0.4)$.
 
-The defaults are $\epsilon = 2\times10^{-4}$ (below the ±0.05 % re-sizing noise), $r_0=0.05$ and $r_\mathrm{min}=0.01$. This is trust-region model management [12]. Note that (11.1) is first-order consistent only to the extent that $\mathsf J$ is accurate, so the convergence guarantees of [12] are not claimed.
+The defaults are $\epsilon = 2\times10^{-4}$ (below the ±0.05 % re-sizing noise), $r_0=0.05$ and $r_\mathrm{min}=0.01$.
+
+The scheme borrows the radius logic of trust-region model management [12], but it is only a *re-solve trigger*: there is no step acceptance or rejection, because the optimizer is outside the ROM. Two further consequences:
+* (11.1) is first-order consistent only to the extent that $\mathsf J$ is accurate, so the convergence guarantees of [12] are not claimed;
+* an iterate that has not settled is extrapolated by (11.1) without bound, however far it lies from the anchor.
+
+On the E2 path, after the first two anchors $e$ exceeded $\epsilon$ at 13 of 23 re-anchors, so the radius sat at its floor most of the time (research log, Entry 11).
 
 **When to re-solve.** `size_aircraft!` restarts from initial weights, so its first iterates are far from the final design. A panel solve is triggered only when the iterate has *settled* and has left the trust region:
 $$\|\mathbf g_k-\mathbf g_{k-1}\|_\infty < r/5 \quad\text{and}\quad \|\mathbf g_k-\mathbf g_0\|_\infty > r.$$
@@ -431,15 +448,16 @@ $$
 \frac{d\mathbf x}{d\mathbf g} = \mathsf A^{-1}\Bigl(\frac{\partial\mathbf b}{\partial\mathbf g} - \frac{\partial\mathsf A}{\partial\mathbf g}\mathbf x\Bigr),\qquad
 \frac{dJ}{d\mathbf g} = \frac{\partial J}{\partial\mathbf g} + \boldsymbol\lambda^{\mathsf T}\Bigl(\frac{\partial\mathbf b}{\partial\mathbf g} - \frac{\partial\mathsf A}{\partial\mathbf g}\mathbf x\Bigr),\quad \mathsf A^{\mathsf T}\boldsymbol\lambda = \frac{\partial J}{\partial\mathbf x}, \tag{11.4}
 $$
-  The adjoint form costs one extra solve per factor, reusing the LU factors. Neither replaces (11.3) in the code yet.
+  The adjoint form needs one extra transposed solve per output, reusing the LU factors, plus the assembly derivative $\partial\mathsf A/\partial\mathbf g\,\mathbf x$ for each of the 16 geometry entries (an $O(N^2)$ term each). The factors are not single solves, either: they pass through the KKT fit, the rescaling loop, finite differences in $\alpha$, and two models (WB and WBT). A full adjoint would have to chain through all of those. Neither form replaces (11.3) in the code yet.
 
 **Measured behaviour** (research log Entries 11 and 13).
 * The outer fixed point contracts about 10× per pass.
-* Along a 36-sizing optimizer-like path, the trust ROM tracks the converged panel answer to a median $8\times10^{-6}$ in PFEI, with 0.7 panel solves per sizing, and gives the converged answer's optimum.
+* Along a 36-sizing optimizer-like path, the trust ROM tracks the converged panel answer to a median $8\times10^{-6}$ in PFEI (max $8\times10^{-4}$), with 0.7 panel solves per sizing, and gives the converged answer's optimum.
+* Its gradient is wrong at the first step ($\mathsf J_0=0$), and the radius sits at its floor (above).
 
 ## 12. Known limitations
 
-1. **First-order compressibility.** Prandtl–Glauert/Goethert misses the transonic lift-slope rise: −22 % on the CRM at M 0.85. That propagates into downwash and tail effectiveness.
+1. **First-order compressibility.** Prandtl–Glauert/Goethert misses the transonic lift-slope rise: the CRM's wing-body $C_{L_\alpha}$ at M 0.85 is underpredicted by 22 %. That propagates into downwash and tail effectiveness.
 2. **The junction.** The carry-through bound vortex pierces the body surface. Pressures on neighbouring body panels see a near-singular field. As a result:
    * the near-field body lift does not converge with the mesh ($f_{L_o}$ drifts from −0.18 to −0.23);
    * slender-body checks show the constant-circulation closure overpredicts body carry-over by 9–20 %;
