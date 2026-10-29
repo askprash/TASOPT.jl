@@ -512,6 +512,26 @@ Their findings, and the comparison with external codes, will be recorded in late
 
 ---
 
+## 2026-10-29 · Entry 17: review of the solver document
+
+**Adversarial review (Fable model).**
+* **Equations.** It re-derived every equation (Goethert mapping, source-quad kernels with signs, Biot–Savart, image signs, Kutta–Joukowski and Trefftz normalisations, KKT system, the $K_p$ identity, downwash inversion, Broyden, adjoint) and confirmed each matches the code. It also checked the solid-angle sign numerically.
+* **Claims corrected.**
+  * I had written that lattice lift is linear in $\alpha$. The near-field Kutta–Joukowski loads use the full local velocity and are quadratic in $\Gamma$ (−0.49 % at 2α), and the onset carries $\tan\alpha$.
+  * The ROM section omitted $\mathsf J_0 = 0$, the rank limitation, the 13-of-23 tolerance exceedances, the radius at its floor, and the fact that there is no step acceptance (it is only a re-solve trigger).
+  * The validation table mixed measured errors with tolerances. It now has separate columns with re-measured values, and the self-consistency checks are labelled as such.
+  * Smaller additions: the normalisation by $|\mathbf V'_\infty|^2$, the dropped $zF_x$ term in the lattice moment, the opposite sign convention of [18], the exactness condition for leg cancellation, the error indicator being an upper bound, the pre-rebase weights, the true cost of an adjoint, and the clamp on the mesh block.
+* **No equation was wrong.**
+
+**Citation check.**
+* Munk's moment formula is Eq. 19 of [8], not Eq. 18. Fixed here and in the references.
+* The sphere result is Lamb Art. 92.
+* Katz–Plotkin pointers refined: Sec. 2.12 and 10.4.5 for Biot–Savart, Sec. 5.5 for the lumped-vortex rule, Sec. 12.1 for the horseshoe lattice, Sec. 4.8 for linearised compressible flow. Katz–Plotkin's printed source-panel signs correspond to clockwise vertex order; the document's counter-clockwise form was confirmed by brute-force integration.
+* Added Drela 2014's ISBN and section pointers.
+* Glauert 1928, Van Oosterom–Strackee 1983 and Broyden 1965 were confirmed bibliographically. Their full texts were not reachable, so their content was confirmed through secondary sources; the document says so.
+
+---
+
 ## References
 
 Checked on 2026-10-29 by a subagent against Crossref, NTRS, archive.org and the PDFs. Notes on what was and was not verified are in Entry 8.
@@ -523,7 +543,7 @@ Checked on 2026-10-29 by a subagent against Crossref, NTRS, archive.org and the 
 5. W. C. Pitts, J. N. Nielsen and G. E. Kaattari, "Lift and center of pressure of wing-body-tail combinations at subsonic, transonic, and supersonic speeds," NACA Report 1307 (1957; printed 1959). [NTRS 19930091008](https://ntrs.nasa.gov/citations/19930091008)
 6. R. J. Margason and J. E. Lamar, "Vortex-lattice FORTRAN program for estimating subsonic aerodynamic characteristics of complex planforms," NASA TN D-6142 (1971). [NTRS 19710007949](https://ntrs.nasa.gov/citations/19710007949)
 7. H. B. Helmbold, "Der unverwundene Ellipsenflügel als tragende Fläche," *Jahrbuch 1942 der deutschen Luftfahrtforschung* (1942). Original not checked; the formula is as quoted in J. M. DeVoria and K. Mohseni, *Proc. R. Soc. A* 473, 20160760 (2017), Eq. 4.22. [doi:10.1098/rspa.2016.0760](https://doi.org/10.1098/rspa.2016.0760)
-8. M. M. Munk, "The aerodynamic forces on airship hulls," NACA Report 184 (1924), Eq. 18. [NTRS 19930091249](https://ntrs.nasa.gov/citations/19930091249)
+8. M. M. Munk, "The aerodynamic forces on airship hulls," NACA Report 184 (1924), Eq. 19. [NTRS 19930091249](https://ntrs.nasa.gov/citations/19930091249)
 9. H. Lamb, *Hydrodynamics*, 6th ed., Cambridge University Press (1932), Art. 114 (prolate-spheroid potentials and apparent masses). [archive.org](https://archive.org/details/dli.ernet.3284)
 10. J. C. Vassberg, M. A. DeHaan, S. M. Rivers and R. A. Wahls, "Development of a Common Research Model for applied CFD validation studies," AIAA Paper 2008-6919 (2008). [NTRS 20080034653](https://ntrs.nasa.gov/citations/20080034653)
 11. M. B. Rivers and A. Dittberner, "Experimental investigation of the NASA Common Research Model (Invited)," AIAA Paper 2010-4218 (2010). NTF Test 197: WB, WBT0 and WBT±2. [NTRS 20100025544](https://ntrs.nasa.gov/citations/20100025544)

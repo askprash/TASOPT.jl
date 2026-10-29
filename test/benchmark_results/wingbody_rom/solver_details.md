@@ -34,7 +34,7 @@ Equation numbers are local to this document. References are listed at the end. T
 
 ## 1. Problem statement
 
-The flow about the fuselage, wing and horizontal tail at cruise is modelled as steady, inviscid, irrotational and subsonic. Write the velocity as $V_\infty(\hat{\mathbf x}\cos\alpha + \hat{\mathbf z}\sin\alpha) + \nabla\phi$. For small perturbations, the perturbation potential $\phi$ obeys the linearised compressible potential equation [16, 17]
+The flow about the fuselage, wing and horizontal tail at cruise is modelled as steady, inviscid, irrotational and subsonic. Write the velocity as $V_\infty(\hat{\mathbf x}\cos\alpha + \hat{\mathbf z}\sin\alpha) + \nabla\phi$. For small perturbations, the perturbation potential $\phi$ obeys the linearised compressible potential equation [2, Sec. 4.8, Eq. 4.73; 16; 17, Secs. 8.5–8.6]
 $$
 \beta^2\,\phi_{xx} + \phi_{yy} + \phi_{zz} = 0 . \tag{1.1}
 $$
@@ -138,7 +138,9 @@ $$
 * $\boldsymbol\nu_k = \mathbf e_k\times\mathbf n/d_k$ for counter-clockwise vertices.
 * The edge integral is $\int ds/R = \ln[(r_k+r_{k+1}+d_k)/(r_k+r_{k+1}-d_k)]$.
 
-Equation (4.4) is the vector form of the quadrilateral-source formulas in [2, Sec. 10.4.1]. Edges of zero length, at the closed nose and tail of the fuselage, are skipped.
+Equation (4.4) is the vector form of [2, Sec. 10.4.1, Eqs. 10.95–10.96].
+
+A reader comparing line by line will see a sign flip, because the printed signs there correspond to the opposite (clockwise) vertex order. The form above, for counter-clockwise vertices, was checked against brute-force numerical integration of (4.1) by the citation check: $u = 0.012513$ from both for a unit square at $\mathbf P = (5, 0.3, 0.7)$. The normal component is given in [2] with arctangents rather than as a solid angle. Edges of zero length, at the closed nose and tail of the fuselage, are skipped.
 
 **The mesh.** The fuselage mesh is a surface of revolution with a non-circular section (Section 10.1), in the half space $y \ge 0$. Each panel's normal is computed as
 $$\mathbf n = \frac{(\mathbf v_3-\mathbf v_1)\times(\mathbf v_4-\mathbf v_2)}{|\cdots|}.$$
@@ -148,7 +150,7 @@ Its area is half the magnitude of that cross product. Its centroid, used as the 
 
 ### 5.1 Vortex segments
 
-**Finite segment.** A straight vortex segment from $\mathbf A$ to $\mathbf B$ with unit circulation induces, by the Biot–Savart law [2, Sec. 10.4.5],
+**Finite segment.** A straight vortex segment from $\mathbf A$ to $\mathbf B$ with unit circulation induces, by the Biot–Savart law [2, Sec. 2.12, Eq. 2.72; Sec. 10.4.5, Eq. 10.115],
 $$
 \mathbf V = \frac{1}{4\pi}\,\frac{\mathbf r_1\times\mathbf r_2}{|\mathbf r_1\times\mathbf r_2|^2}\;\mathbf r_0\cdot\Bigl(\frac{\mathbf r_1}{r_1} - \frac{\mathbf r_2}{r_2}\Bigr),\qquad
 \mathbf r_1 = \mathbf P-\mathbf A,\ \mathbf r_2 = \mathbf P-\mathbf B,\ \mathbf r_0 = \mathbf B-\mathbf A . \tag{5.1}
@@ -167,7 +169,7 @@ $$
 * **trailing legs** along the strip edges to the trailing edge $\mathbf T_A$, $\mathbf T_B$, then semi-infinite in $+x$. The circuit is $\infty\to\mathbf T_A\to\mathbf A\to\mathbf B\to\mathbf T_B\to\infty$;
 * **control point** at the panel's three-quarter-chord point, on the strip's mid-span.
 
-**Why this placement.** The quarter/three-quarter rule makes a single vortex reproduce thin-airfoil theory exactly [2, 6]. For a flat plate of chord $c$, a vortex $\Gamma$ at $c/4$ induces downwash $\Gamma/(\pi c)$ at $3c/4$. Tangency then requires $\Gamma = \pi c V_\infty\alpha$, which is the exact thin-airfoil circulation. The rule also enforces the Kutta condition without imposing it explicitly.
+**Why this placement.** The quarter/three-quarter rule makes a single vortex reproduce the thin-airfoil lift of a flat plate exactly [2, Sec. 5.5, Eqs. 5.98–5.99]. The three-dimensional horseshoe lattice built on it is [2, Sec. 12.1; 6]. For a flat plate of chord $c$, a vortex $\Gamma$ at $c/4$ induces downwash $\Gamma/(\pi c)$ at $3c/4$. Tangency then requires $\Gamma = \pi c V_\infty\alpha$, which is the exact thin-airfoil circulation. The rule also enforces the Kutta condition without imposing it explicitly. It is exact for flat-plate lift, not for cambered sections or for the chordwise load distribution.
 
 **Lift sign.** The bound segment runs in $+y$, so the Kutta–Joukowski force $\rho\Gamma\,\mathbf V\times\mathbf l$ is in $+z$ for $\Gamma>0$.
 
@@ -240,7 +242,7 @@ $$
 $$
 The factors are 2 for $\rho V/q$ and 2 for the image.
 
-**Span efficiency.** In the Trefftz plane, the trailing legs are point vortices of strength $\pm\Gamma$ at $(y,z)$, together with their images. The two-dimensional Biot–Savart law gives the downwash $w$ at each strip centre. Then $D_i = -\tfrac{\rho}{2}\int\Gamma\,w\,dy$ and $e = (L/q)^2/[\pi b^2 (D_i/q)]$ [17]. This is used only in tests.
+**Span efficiency.** In the Trefftz plane, the trailing legs are point vortices of strength $\pm\Gamma$ at $(y,z)$, together with their images. The two-dimensional Biot–Savart law gives the downwash $w$ at each strip centre. Then $D_i = -\tfrac{\rho}{2}\int\Gamma\,w\,dy$ and $e = (L/q)^2/[\pi b^2 (D_i/q)]$ [2, Sec. 8.4; 17, Secs. 5.6.3, 5.8]. This is used only in tests.
 
 **Near field against far field.** For the transport geometry the near-field and far-field lifts differ by about 2 %. Section 10.4 explains why that matters for $f_{L_o}$.
 
@@ -252,10 +254,10 @@ The factors are 2 for $\rho V/q$ and 2 for the image.
 |---|---|---|---:|---:|
 | Source quad far field | point source $\mathbf V = A\,\mathbf r/(4\pi r^3)$ | (4.2)–(4.4), signs | < 0.1 % | 0.2 % |
 | $V_n$ just above a panel | limit $\sigma/2$ | (4.3) sign and branch | $10^{-7}$ | $10^{-4}$ |
-| Sphere surface speed, 40×20 | $\tfrac32\sin\theta$ [9] | body assembly, images, LU | max 1.2 %, rms 0.4 % | 1.5 %, 0.5 % |
-| Prolate spheroid overspeed, fineness 10, 60×12 | $u_{\max} = k_1 = \alpha_0/(2-\alpha_0)$, with $\alpha_0 = \frac{2(1-e^2)}{e^3}\bigl(\tfrac12\ln\tfrac{1+e}{1-e}-e\bigr)$ [9] | axial perturbation | −1.0 % | 2 % |
+| Sphere surface speed, 40×20 | $\tfrac32\sin\theta$ [9, Art. 92] | body assembly, images, LU | max 1.2 %, rms 0.4 % | 1.5 %, 0.5 % |
+| Prolate spheroid overspeed, fineness 10, 60×12 | $u_{\max} = k_1 = \alpha_0/(2-\alpha_0)$, with $\alpha_0 = \frac{2(1-e^2)}{e^3}\bigl(\tfrac12\ln\tfrac{1+e}{1-e}-e\bigr)$ [9, Art. 114] | axial perturbation | −1.0 % | 2 % |
 | Same at $M=0.8$ | Goethert: analytic $u'$ of the stretched spheroid, ÷β² [4, 9] | (2.1)–(2.3) | −2.0 % | 3 % |
-| Munk moment, $\alpha = 4°$ | $M/q = \mathcal V(k_2-k_1)\sin 2\alpha$ [8, 9] | (8.1) with quadratic terms | 0.9 % | 3 % |
+| Munk moment, $\alpha = 4°$ | $M/q = \mathcal V(k_2-k_1)\sin 2\alpha$ [8, Eq. 19], with $k_{1,2}$ from [9, Art. 114] | (8.1) with quadratic terms | 0.9 % | 3 % |
 | Munk moment at $M=0.7$ | the same on the stretched spheroid at $\alpha'$ | (2.4), (2.6) | 0.16 % | 3 % |
 | Elliptic wing, AR 8 | Helmbold $C_{L_\alpha} = 2\pi A/(2+\sqrt{A^2+4})$ [7] (approximate formula) | lattice, Kutta condition | −1.6 % | 3 % |
 | Lifting-line bound | $C_{L_\alpha} < 2\pi A/(A+2)$ | lattice | holds | – |
@@ -417,11 +419,11 @@ e = \sum_i w_i\,\bigl|F_i^\mathrm{panel}(\mathbf g) - F_i^\mathrm{ROM}(\mathbf g
 $$
 so $e$ is a first-order *upper bound* on the fractional PFEI error the ROM would have caused, because the absolute values ignore cancellation. The weights in `wingbody_rom.jl` come from the sensitivity run on the pre-rebase design; on the rebased design they differ by about 2.5 %, which is immaterial for an indicator.
 
-**Jacobian update.** The Jacobian is learnt from successive solves by Broyden's rank-one ("good") update [19]:
+**Jacobian update.** The Jacobian is learnt from successive solves by Broyden's rank-one update, his first ("good") method [19]:
 $$
 \mathsf J \leftarrow \mathsf J + \frac{\bigl(\mathbf F^\mathrm{panel} - \mathbf F^\mathrm{ROM}\bigr)\,\mathbf s^{\mathsf T}}{\mathbf s^{\mathsf T}\mathbf s},\qquad \mathbf s = \mathbf g - \mathbf g_0, \tag{11.3}
 $$
-This is the minimum-norm change that makes the model exact at the newest point. The Jacobian starts at $\mathsf J_0 = 0$. After $k$ anchors it has rank at most $k$ in a 16-dimensional space, so early predictions are zero-order. On the E2 path this made the first step's finite-difference gradient equal to that of frozen factors.
+It is the smallest change, in the Frobenius norm, that makes the model exact at the newest point (the least-change property; not checked against [19]'s text). The Jacobian starts at $\mathsf J_0 = 0$. After $k$ anchors it has rank at most $k$ in a 16-dimensional space, so early predictions are zero-order. On the E2 path this made the first step's finite-difference gradient equal to that of frozen factors.
 
 **Trust region.** In the ∞-norm, with radius $r$:
 * if $e>\epsilon$, then $r \leftarrow \max(r/2,\ r_\mathrm{min})$;
@@ -484,12 +486,14 @@ Numbers 1–15 match the research log. 16–19 are added here.
 6. R. J. Margason and J. E. Lamar, "Vortex-lattice FORTRAN program for estimating subsonic aerodynamic characteristics of complex planforms," NASA TN D-6142 (1971). [NTRS 19710007949](https://ntrs.nasa.gov/citations/19710007949)
 7. H. B. Helmbold (1942), as quoted in J. M. DeVoria and K. Mohseni, *Proc. R. Soc. A* 473, 20160760 (2017), Eq. 4.22. [doi:10.1098/rspa.2016.0760](https://doi.org/10.1098/rspa.2016.0760)
 8. M. M. Munk, "The aerodynamic forces on airship hulls," NACA Report 184 (1924). [NTRS 19930091249](https://ntrs.nasa.gov/citations/19930091249)
-9. H. Lamb, *Hydrodynamics*, 6th ed., Cambridge University Press (1932), Art. 114. [archive.org](https://archive.org/details/dli.ernet.3284)
+9. H. Lamb, *Hydrodynamics*, 6th ed., Cambridge University Press (1932), Art. 92 (sphere) and Art. 114 (ellipsoids). [archive.org](https://archive.org/details/dli.ernet.3284)
 12. N. M. Alexandrov, J. E. Dennis Jr., R. M. Lewis and V. Torczon, "A trust-region framework for managing the use of approximation models in optimization," *Structural Optimization* 15, 16–23 (1998). [doi:10.1007/BF01197433](https://doi.org/10.1007/BF01197433)
 13. M. Drela, "TASOPT 2.00: Transport Aircraft System OPTimization, technical description," App. A of NASA/CR-2010-216794/VOL2 (2010). [NTRS 20100042398](https://ntrs.nasa.gov/citations/20100042398)
 16. H. Glauert, "The effect of compressibility on the lift of an aerofoil," *Proc. R. Soc. Lond. A* 118, 113–119 (1928). [doi:10.1098/rspa.1928.0039](https://doi.org/10.1098/rspa.1928.0039)
-17. M. Drela, *Flight Vehicle Aerodynamics*, MIT Press (2014).
+17. M. Drela, *Flight Vehicle Aerodynamics*, MIT Press (2014), ISBN 978-0-262-52644-9.
 18. A. van Oosterom and J. Strackee, "The solid angle of a plane triangle," *IEEE Trans. Biomed. Eng.* BME-30(2), 125–126 (1983). [doi:10.1109/TBME.1983.325207](https://doi.org/10.1109/TBME.1983.325207)
 19. C. G. Broyden, "A class of methods for solving nonlinear simultaneous equations," *Math. Comp.* 19, 577–593 (1965). [doi:10.1090/S0025-5718-1965-0198670-6](https://doi.org/10.1090/S0025-5718-1965-0198670-6)
+
+Citations were checked on 2026-10-29 against Crossref, NTRS, archive.org and the Katz–Plotkin text. The full texts of [16], [18] and [19] were not reachable; their formulas and attributions were confirmed through secondary sources.
 
 (References 10, 11, 14 and 15 of the research log concern the CRM data and the downwash and fuselage methods. They are not needed here.)
