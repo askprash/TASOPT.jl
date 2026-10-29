@@ -108,7 +108,65 @@ def crm():
     fig.savefig(FIG / "fig_crm.png")
 
 
-FIGS = {"sensitivity": sensitivity, "spanload": spanload, "convergence": convergence, "crm": crm}
+COL = {"input": "0.45", "frozen": "#E69F00", "outer1": "#009E73", "trust": "#0072B2", "every": "#D55E00", "outer": "#009E73"}
+NAME = {"input": "input factors (no panel)", "frozen": "frozen at first design", "outer1": "one solve per evaluation",
+        "trust": "trust-region ROM", "every": "solve every iteration", "outer": "outer fixed point"}
+
+
+def rom_e1():
+    h = pd.read_csv(RES / "rom_e1_wmto_history.csv")
+    fig, ax = plt.subplots(figsize=(5.6, 3.2))
+    for strat, g in h.groupby("strategy", sort=False):
+        ax.semilogy(g.iter[1:], (g.WMTO / g.WMTO.iloc[-1] - 1).abs()[1:] + 1e-12, "o-", ms=3,
+                    color=COL[strat], label=NAME[strat])
+    ax.set_xlabel("sizing iteration"); ax.set_ylabel(r"$|W_\mathrm{MTO}/W_\mathrm{MTO,final} - 1|$")
+    ax.set_ylim(1e-10, 1); ax.legend(frameon=False, fontsize=8.5)
+    fig.savefig(FIG / "fig_rom_e1.png")
+
+
+def rom_e2():
+    d = pd.read_csv(RES / "rom_e2.csv")
+    log = pd.read_csv(RES / "rom_e2_trust_log.csv")
+    p1 = d[d.probe == 1]
+    fig, axs = plt.subplots(2, 2, figsize=(9.0, 6.4))
+    ax = axs[0, 0]
+    for strat in ["input", "frozen", "outer1", "trust"]:
+        g = p1[p1.strategy == strat]
+        ax.semilogy(g.step, g.PFEI_err_pct.abs() + 1e-5, "o-", ms=3.5, color=COL[strat], label=NAME[strat])
+    ax.axhline(0.05, color="0.6", ls="--", lw=0.8); ax.text(1, 0.06, "re-sizing noise", fontsize=7.5, color="0.4")
+    ax.set_xlabel("design step"); ax.set_ylabel("|PFEI error| vs converged panel (%)")
+    ax.set_title("(a) accuracy along the path", fontsize=9.5); ax.legend(frameon=False, fontsize=7.5)
+    ax = axs[0, 1]
+    for strat in ["outer1", "trust"]:
+        gg = d[d.strategy == strat].groupby("step").nsolves_cum.max()
+        ax.plot(gg.index, gg.values, "o-", ms=3.5, color=COL[strat], label=NAME[strat])
+    ax.plot([1, 12], [1, 1], color=COL["frozen"], lw=1.5, label=NAME["frozen"])
+    ax.set_xlabel("design step"); ax.set_ylabel("cumulative panel solves")
+    ax.set_title("(b) cost: 3 sizings per step (point + 2 FD probes)", fontsize=9.5); ax.legend(frameon=False, fontsize=7.5)
+    ax = axs[1, 0]
+    for strat in ["truth", "input", "frozen", "outer1", "trust"]:
+        rows = []
+        for k in sorted(d.step.unique()):
+            g = d[(d.step == k) & (d.strategy == strat)].set_index("probe")
+            rows.append((g.PFEI[2] - g.PFEI[3]) / (g.AR[2] - g.AR[3]))
+        st = dict(color="k", lw=2.2, label="converged panel (truth)") if strat == "truth" else \
+             dict(color=COL[strat], lw=1.2, marker="o", ms=3, label=NAME[strat])
+        ax.plot(sorted(d.step.unique()), rows, **st)
+    ax.axhline(0, color="0.5", lw=0.6)
+    ax.set_xlabel("design step"); ax.set_ylabel(r"$d\,\mathrm{PFEI}/d\,AR$ (central difference)")
+    ax.set_title("(c) gradient an optimizer would see", fontsize=9.5); ax.legend(frameon=False, fontsize=7)
+    ax = axs[1, 1]
+    ax.semilogy(log.solve, log.pred_err, "o", ms=4, color=COL["trust"], label="ROM prediction error at each re-anchor")
+    ax.axhline(2e-4, color="0.4", ls="--", lw=0.8, label=r"tolerance $\epsilon$")
+    ax2 = ax.twinx(); ax2.step(log.solve, log.radius, where="post", color="0.5", lw=1, label="trust radius")
+    ax2.set_ylabel("trust radius", color="0.4"); ax2.spines["right"].set_visible(True)
+    ax.set_xlabel("panel solve number"); ax.set_ylabel("PFEI-weighted factor error")
+    ax.set_title("(d) the error indicator in use", fontsize=9.5); ax.legend(frameon=False, fontsize=7, loc="upper right")
+    fig.tight_layout()
+    fig.savefig(FIG / "fig_rom_e2.png")
+
+
+FIGS = {"rom_e1": rom_e1, "rom_e2": rom_e2, "sensitivity": sensitivity, "spanload": spanload, "convergence": convergence, "crm": crm}
 if __name__ == "__main__":
     for name in (sys.argv[1:] or FIGS):
         FIGS[name]()

@@ -40,4 +40,13 @@ include(TASOPT.__TASOPTindices__)
         TASOPT.size_aircraft_wingbody!(a, rom)
         @test rom.nsolves > n1
     end
+
+    @testset "Calibrated ROM keeps the input factors at the reference design" begin
+        a = deepcopy(ac)
+        rom = TASOPT.WingBodyROM(mode = :trust, mesh = mesh)
+        TASOPT.calibrate!(rom, a)                   # offset = input - panel at this design
+        TASOPT.size_aircraft_wingbody!(a, rom)
+        @test TASOPT.factor_error(TASOPT.current_factor_vector(a), TASOPT.current_factor_vector(ac)) < 2e-4
+        @test a.parm[imPFEI] ≈ ac.parm[imPFEI] rtol = 5e-4
+    end
 end

@@ -60,7 +60,10 @@ end
     fuselage_mesh(fuse; nx = 48, nθ = 16, xfine = nothing)
 
 Half-body panel mesh of a TASOPT fuselage. Stations are cosine-clustered at
-the nose and tail; `xfine = (x1, x2)` adds uniform refinement over a wing root.
+the nose and tail. `xfine = (x1, x2)` places a block of stations over a wing
+root. The number of stations in every block is fixed, so the mesh moves
+smoothly with the geometry (no stations appear or disappear), which keeps the
+factors differentiable for the ROM and for optimizer gradients.
 """
 function fuselage_mesh(fuse; nx::Int = 48, nθ::Int = 16, xfine = nothing)
     L = fuse.layout
@@ -68,13 +71,20 @@ function fuselage_mesh(fuse; nx::Int = 48, nθ::Int = 16, xfine = nothing)
     dR = L.cross_section.bubble_lower_downward_shift
     xn, x1, x2, xe = L.x_nose, L.x_start_cylinder, L.x_end_cylinder, L.x_end
     nn = max(nx ÷ 6, 4); nt = max(nx ÷ 4, 6); nc = max(nx - nn - nt, 4)
-    xs = vcat([xn + (x1 - xn) * (1 - cos(π / 2 * t)) for t in range(0, 1, length = nn + 1)],
-              collect(range(x1, x2, length = nc + 1))[2:end],
-              [x2 + (xe - x2) * (1 - cos(π / 2 * t)) for t in range(0, 1, length = nt + 1)][2:end])
-    if xfine !== nothing
-        xs = sort(unique(vcat(xs, collect(range(xfine[1], xfine[2], length = 9)))))
-        xs = xs[vcat(true, diff(xs) .> 1e-3 * (xe - xn))]
+    nose = [xn + (x1 - xn) * (1 - cos(π / 2 * t)) for t in range(0, 1, length = nn + 1)]
+    tail = [x2 + (xe - x2) * (1 - cos(π / 2 * t)) for t in range(0, 1, length = nt + 1)]
+    cyl = if xfine === nothing
+        collect(range(x1, x2, length = nc + 1))
+    else
+        # three blocks with fixed counts: ahead of, over, and behind the root
+        lc = x2 - x1
+        xa = clamp(xfine[1], x1 + 0.05lc, x2 - 0.10lc)
+        xb = clamp(xfine[2], xa + 0.05lc, x2 - 0.05lc)
+        nw = max(nc ÷ 3, 4); n1 = max((nc - nw) ÷ 2, 2); n2 = max(nc - nw - n1, 2)
+        vcat(collect(range(x1, xa, length = n1 + 1)), collect(range(xa, xb, length = nw + 1))[2:end],
+             collect(range(xb, x2, length = n2 + 1))[2:end])
     end
+    xs = vcat(nose, cyl[2:end], tail[2:end])
     rs = [fuselage_profile(fuse, x) for x in xs]
     return revolution_mesh(xs, rs; nθ = nθ, zc = -dR / 2, section = _bubble_section(R, dR))
 end
@@ -205,7 +215,10 @@ tail (WBT) and fuselage + tail (BT) at the flight condition of mission point
 
 * Wing incidence and break/tip twist are set (fuselage at zero angle of
   attack) so that the exposed WB spanload best fits TASOPT's trapezoid
-  (`cls_clo`, `clt_clo`) up to `ηfit`, with WB lift `(CL - CLh Sh/S) S`.
+  (`cls_clo`, `clt_clo`) up to `ηfit`, with near-field WB lift
+  `(CL - CLh Sh/S) S`. `fLo_far` books the near/far-field lift difference
+  (about 2 %) on the centre section instead; the two bracket the model's
+  uncertainty in `fLo`.
 * `fLo`, `fLt`, `CMVf1`, `CLMf0` come from the WB model; the tail enters as
   the increment WBT - WB (tail lift including what it carries onto the body),
   as in a wind-tunnel build-up.
@@ -257,6 +270,16 @@ function wingbody_factors(ac; imission::Int = 1, ip::Int = ipcruise1, nx::Int = 
     p = z[1:3]
     θw = sum(p[k] * modes[k][1] for k in 1:3)       # wing strip incidences at zero body angle
     sol = solve(mwb; α = 0.0, θ = [θw])
+    # The fit holds the far-field lift; fLo is built from near-field loads, which
+    # differ by about 2 %. Rescale the incidences so the near-field lift is on target.
+    Lnear(s) = body_forces(mwb, s).L + surface_loads(mwb, s, 1).L
+    sol0 = (x = x0, α = 0.0, V∞ = sol.V∞)
+    Ltarget = (CL - CLh * Sh / S) * S
+    for _ in 1:3
+        k = (Ltarget - Lnear(sol0)) / (Lnear(sol) - Lnear(sol0))
+        p .*= k; θw .*= k
+        sol = solve(mwb; α = 0.0, θ = [θw])
+    end
 
     # near-field WB loads at cruise
     bf = body_forces(mwb, sol; xref = xref)
@@ -273,6 +296,9 @@ function wingbody_factors(ac; imission::Int = 1, ip::Int = ipcruise1, nx::Int = 
     Louter = 2 * sum(wl.l[in_outer] .* dy[in_outer])
     fLo = (Lcenter + Linner - Ltrap_in) / (po * bo) - 1
     fLt = (Louter - Ltrap_out) / (2 * po * γt * co * λt)
+    # alternative bookkeeping: the far-field minus near-field lift booked on the centre
+    Lff = lift_trefftz(mwb, sol)
+    fLo_far = fLo + (Lff - bf.L - wl.L) / (po * bo)
 
     # alpha derivatives: WB, WBT (tail at zero incidence; derivatives are linear) and BT
     t1 = time()
@@ -304,7 +330,7 @@ function wingbody_factors(ac; imission::Int = 1, ip::Int = ipcruise1, nx::Int = 
     CLMf0 = CL - bf.M / CMVf1
     t_total = time() - t0
 
-    return (fLo = fLo, fLt = fLt, dCLhdCL = dCLhdCL, depsda = depsda_equiv, depsda_phys = depsda_phys,
+    return (fLo = fLo, fLo_far = fLo_far, fLt = fLt, dCLhdCL = dCLhdCL, depsda = depsda_equiv, depsda_phys = depsda_phys,
         CMVf1 = CMVf1, CLMf0 = CLMf0, po = po,
         Lbody = bf.L, Mbody = bf.M, Lwing = wl.L, Ltrefftz = lift_trefftz(mwb, sol),
         dCLdα = dCLdα, dCLwbdα = dLwb / S, twist = p, γs = γs, γt = γt, junction = (yjw, yjt),

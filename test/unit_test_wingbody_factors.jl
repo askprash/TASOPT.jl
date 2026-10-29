@@ -35,7 +35,7 @@ include(TASOPT.__TASOPTindices__)
     end
 
     f = wbf.wingbody_factors(ac)
-    @testset "TASOPT loading model reproduces the panel lift" begin
+    @testset "Bookkeeping: TASOPT's loading model reproduces the panel lift" begin
         b, bo, bs = wing.layout.span, wing.layout.root_span, wing.layout.break_span
         ηo, ηs = bo / b, bs / b
         Ko = wing.layout.root_chord / b
@@ -44,7 +44,7 @@ include(TASOPT.__TASOPTindices__)
         @test f.po * b * Kp ≈ f.Lbody + f.Lwing rtol = 1e-10
     end
 
-    @testset "Downwash factor is consistent with TASOPT's tail-slope formula" begin
+    @testset "Bookkeeping: downwash factor inverts TASOPT's tail-slope formula" begin
         β = sqrt(1 - M^2)
         tL, tLh = tand(wing.layout.sweep), tand(htail.layout.sweep)
         AR, ARh = wing.layout.AR, htail.layout.AR
@@ -55,10 +55,23 @@ include(TASOPT.__TASOPTindices__)
     @testset "Physical sanity at the cruise point" begin
         S, Sh = wing.layout.S, htail.layout.S
         CL, CLh = ac.para[iaCL, ipcruise1, 1], ac.para[iaCLh, ipcruise1, 1]
-        # near-field (body pressure + wing Kutta-Joukowski) within 3 % of the target lift
-        @test f.Lbody + f.Lwing ≈ (CL - CLh * Sh / S) * S rtol = 0.03
+        # the twist fit holds the near-field (body pressure + Kutta-Joukowski) lift,
+        # from which fLo is built, at the target
+        @test f.Lbody + f.Lwing ≈ (CL - CLh * Sh / S) * S rtol = 2e-3
+        # near- and far-field lift of this transport-like body (R/s ≈ 0.1) differ by
+        # about 2 %; fLo_far books that difference on the centre section
+        @test abs(f.Ltrefftz / (f.Lbody + f.Lwing) - 1) < 0.03
+        @test f.fLo_far > f.fLo
         @test f.fLt < 0                  # lift rolls off at the tip
         @test 0 < f.depsda_phys < 1
         @test f.CMVf1 > 0                # fuselage moment is destabilising
+    end
+
+    @testset "Factors vary smoothly with geometry (needed by the ROM and by gradients)" begin
+        # Move the wing aft in two 0.1 m steps: the midpoint must lie on the chord
+        # between the end points to second order. Mesh-topology changes break this.
+        F(dx) = (a = deepcopy(ac); a.wing.layout.box_x += dx; TASOPT.panel_factor_vector(a))
+        F0, F1, F2 = F(0.0), F(0.1), F(0.2)
+        @test TASOPT.factor_error(F1, (F0 .+ F2) ./ 2) < 2e-5
     end
 end
