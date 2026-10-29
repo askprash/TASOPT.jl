@@ -9,7 +9,8 @@
 Can a 3-D panel model of fuselage + wing + tail, run rarely, update a cheap reduced-order model (ROM) of these factors so that it stays consistent as the design moves? The ROM needs a measurable error indicator, good sizing convergence, and no large slowdown.
 
 **Answer.**
-* **The update loop works.** A trust-region ROM tracks the panel model along an optimizer-like path to a median 8×10⁻⁶ in PFEI (max 8×10⁻⁴), with 0.7 panel solves per sizing. Its gradients match the fully converged answer, and the sizing loop converges at the same rate. Cost: about 15× a default sizing.
+* **The update loop works.** A trust-region ROM tracks the panel model along an optimizer-like path to a median 8×10⁻⁶ in PFEI (max 8×10⁻⁴), with 0.7 panel solves per sizing. Its gradients match the fully converged answer, and the sizing loop converges at the same rate.
+* **Overhead (Section 2a).** A sizing inside the trust region costs +3 ms (+5 %); each panel re-solve costs +1.35 s. A finite-difference SLSQP optimization took 14.8–16.9 s against 7.2 s (+106–135 %).
 * **The panel physics is not good enough to replace the calibrated factors.** Linear (Prandtl–Glauert) potential flow misses the transonic lift-slope rise of the CRM at M 0.85 by 22 % and underpredicts its tail downwash. The near-field lift carryover does not converge with the mesh. Taken at face value, the panel values would lower the default aircraft's PFEI by about 5 %, and the two largest contributions point *away* from the wind-tunnel evidence.
 
 **Recommendation: worth pursuing, in calibrated form.**
@@ -75,6 +76,53 @@ Calls per sizing:
 * `:every`: 16 panel solves;
 * `:outer`: one solve per pass, 3–4 passes;
 * `:trust`: 2 for a fresh design, then 0.7 per sizing along a path.
+
+## 2a. Overhead against today's baseline, and what each choice costs
+
+Measured on one core ([`overhead.jl`](../../wingbody_rom/overhead.jl); data in [`overhead_components_sizing.csv`](overhead_components_sizing.csv) and [`overhead_optimization.csv`](overhead_optimization.csv)). The baseline is today's TASOPT with input factors: **0.059 s per sizing** (warm, including the `deepcopy` an optimizer does).
+
+![Overhead](figs/fig_overhead.png)
+
+**Cost of each design choice**
+
+| Choice | Option | Cost |
+|---|---|---|
+| Panel count (one update = all 8 factors) | coarse, 440 unknowns | 0.28 s (= 5 sizings), but see the warning below |
+| | **default, 888 unknowns** | **1.35 s (= 23 sizings)**: body-alone 0.30, wing-body 0.37, wing-body-tail 0.42, fit and loads 0.25 |
+| | fine, 1960 unknowns | 6.5 s (= 110 sizings) |
+| ROM update between solves | prediction + apply, per sizing iteration | 0.9 µs. With the 1–2 extra weight iterations it adds about 3 ms per sizing (+5 %). |
+| How often the panel re-runs | every sizing iteration | 16 solves, **21.7 s per sizing (+36 800 %)** |
+| | outer fixed point, consistent to 2×10⁻⁵ | 4 solves, 5.6 s (+9 400 %) |
+| | once per sizing (lagged) | 1 solve, 1.41 s (+2 300 %) |
+| | **trust ROM**, design inside the trust radius (e.g. FD probes, 2 % AR moves) | 0 solves, **0.062 s (+5 %)** |
+| | trust ROM, design outside the radius (10 % AR move) | 1 solve, 1.33 s (+2 200 %) |
+| | trust ROM, first sizing of a fresh ROM | 2 solves, 2.8 s (+4 600 %) |
+
+So the overhead is $T \approx T_\mathrm{base}\,(1.05) + N_\mathrm{solves}\, t_\mathrm{solve}$. For the trust ROM, $N_\mathrm{solves}$ grows with how far the design travels, not with the number of evaluations. This model reproduces the measured optimization times to within about 1 s.
+
+**Optimizations** over AR, sweep and cruise $C_L$ (bounds AR 9–11.5, sweep 24–30°, $C_L$ 0.53–0.60), default mesh:
+
+| Optimizer | Strategy | Wall time | Overhead | Sizings | Panel solves | Optimum PFEI |
+|---|---|---:|---:|---:|---:|---:|
+| SLSQP, central-FD gradients (as in the gradient-based example) | baseline (input factors) | 7.2 s | – | 119 | 0 | 0.9293 |
+| | trust ROM, calibrated | 14.8 s | **+7.6 s (+106 %)** | 108 | 7 | 0.9261 |
+| | trust ROM | 16.9 s | **+9.7 s (+135 %)** | 78 | 9 | 0.8827 |
+| | one solve per sizing | 175.9 s | +168.7 s (+2 344 %) | 238 | 119 | 0.8825 |
+| BOBYQA, derivative-free | baseline | 1.9 s | – | 31 | 0 | 0.9293 |
+| | trust ROM, calibrated | 6.2 s | +4.3 s (+221 %) | 35 | 4 | 0.9261 |
+| | trust ROM | 17.1 s | +15.2 s (+787 %) | 35 | 11 | 0.8827 |
+| | one solve per sizing | 51.2 s | +49.2 s (+2 556 %) | 70 | 35 | 0.8825 |
+
+How to read these numbers:
+* **Percentages are large because these optimizations are short.** The baseline runs take 2–7 s, and the ROM's cost is mostly a fixed 4–11 solves (5–15 s). A run of the `example_opt.jl` kind (Nelder–Mead, about 2400 sizings, about 140 s baseline) would see roughly +20–40 % if the design travels as far as on the E2 path (20–40 solves) *(est., not measured)*.
+* **The trust ROM and the converged answer agree** (PFEI 0.8827 against 0.8825, same AR within 0.06).
+* **The calibrated ROM costs less** (fewer re-anchors) and keeps the input-factor level, as intended.
+* **The coarse mesh is cheap but not safe.** With it the trust ROM produced 35 sizings that hit the 35-iteration weight-loop cap in BOBYQA, plus 23 tail-trim non-convergences in SLSQP, and a different optimum (AR 11.07 against 11.28). The default mesh produced none. Do not pick the coarse mesh without first fixing that.
+
+**Ways to cut the cost further** (estimates from the breakdown, not implemented):
+* **Reuse the fuselage self-influence block across the three models of one update.** It is assembled three times: body-alone, wing-body and wing-body-tail. Reusing it would cut an update from 1.35 to about 0.75 s (−45 %).
+* **Thread the assembly.** About ×(number of cores) on the remaining time.
+* **Use a larger trust-radius floor.** Fewer re-solves, at some accuracy cost; this is a tunable trade-off.
 
 ## 3. The update loop and its convergence
 

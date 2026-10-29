@@ -1,0 +1,32 @@
+section,case,mesh,unknowns_WB,seconds,overhead_s,overhead_pct,panel_solves,notes
+A,plain size_aircraft! (deepcopy + size),-,0,0.0589,0,0,0,baseline
+A,one panel update (all 8 factors),coarse,440,0.2756,,,1,=5 plain sizings
+A,  of which body-alone model (overspeed),coarse,440,0.0654,,,,384 body panels
+A,  of which wing-body model,coarse,440,0.0855,,,,
+A,  of which wing-body-tail model,coarse,440,0.0952,,,,
+A,  of which twist fit + loads + derivatives,coarse,440,0.0296,,,,
+A,one panel update (all 8 factors),default,888,1.3470,,,1,=23 plain sizings
+A,  of which body-alone model (overspeed),default,888,0.3036,,,,768 body panels
+A,  of which wing-body model,default,888,0.3716,,,,
+A,  of which wing-body-tail model,default,888,0.4194,,,,
+A,  of which twist fit + loads + derivatives,default,888,0.2524,,,,
+A,one panel update (all 8 factors),fine,1960,6.4698,,,1,=110 plain sizings
+A,  of which body-alone model (overspeed),fine,1960,1.8503,,,,1728 body panels
+A,  of which wing-body model,fine,1960,2.1967,,,,
+A,  of which wing-body-tail model,fine,1960,2.2862,,,,
+A,  of which twist fit + loads + derivatives,fine,1960,0.1366,,,,
+A,ROM call per sizing iteration (geometry + predict + apply),-,0,9.11e-07,,,0,
+B,trust: new ROM,coarse,,0.598,0.539,915,2,
+B,trust: ROM already anchored here,coarse,,0.067,0.008,13,0,
+B,trust: design moved 2 % in AR,coarse,,0.061,0.002,4,0,
+B,trust: design moved 10 % in AR,coarse,,0.454,0.395,672,1,
+B,one solve per sizing (lagged),coarse,,0.449,0.390,663,1,
+B,outer fixed point,coarse,,1.482,1.423,2418,4,
+B,every sizing iteration,coarse,,4.244,4.185,7108,14,
+B,trust: new ROM,default,,2.774,2.715,4611,2,
+B,trust: ROM already anchored here,default,,0.062,0.003,5,0,
+B,trust: design moved 2 % in AR,default,,0.062,0.003,6,0,
+B,trust: design moved 10 % in AR,default,,1.335,1.276,2167,1,
+B,one solve per sizing (lagged),default,,1.412,1.353,2297,1,
+B,outer fixed point,default,,5.598,5.540,9408,4,
+B,every sizing iteration,default,,21.729,21.670,36803,16,
