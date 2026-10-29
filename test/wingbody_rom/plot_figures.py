@@ -48,7 +48,67 @@ def sensitivity():
     fig.savefig(FIG / "fig_sensitivity.png")
 
 
-FIGS = {"sensitivity": sensitivity}
+def spanload():
+    d = pd.read_csv(RES / "default_spanload.csv")
+    fig, ax = plt.subplots(figsize=(6.5, 3.4))
+    e = d[d.exposed == 1]
+    ax.plot(d.eta, d.trapezoid, color="0.35", lw=1.6, label="TASOPT trapezoid $p/p_o$ (cruise $r_{c_l}$)")
+    ax.plot(e.eta, e.l_over_po, "o-", color=LO, ms=3.5, lw=1.2, label="panel model, exposed wing")
+    ax.axvspan(0, d.eta[d.exposed == 0].max() + 0.01, color="0.9", zorder=0, label="inside fuselage")
+    ax.set_xlabel(r"$\eta = 2y/b$"); ax.set_ylabel(r"lift per span / $p_o$")
+    ax.set_xlim(0, 1); ax.set_ylim(0, 1.25)
+    ax.legend(frameon=False, fontsize=8.5, loc="lower left")
+    fig.savefig(FIG / "fig_spanload.png")
+
+
+def convergence():
+    d = pd.read_csv(RES / "factor_convergence.csv")
+    cols = [("fduo", r"$f_{du,o}$"), ("fdus", r"$f_{du,s}$"), ("fLo", r"$f_{L_o}$"), ("fLt", r"$f_{L_t}$"),
+            ("dCLhdCL", r"$dC_{L_h}/dC_L$"), ("CMVf1", r"$C_{MV_{f1}}$")]
+    fig, ax = plt.subplots(figsize=(6.0, 3.4))
+    ref = d.iloc[-1]
+    for k, (c, lab) in enumerate(cols):
+        ax.plot(d.npanels_WB, 100 * (d[c] / ref[c] - 1), "o-", ms=4, label=lab,
+                color=["#0072B2", "#56B4E9", "#D55E00", "#E69F00", "#009E73", "#CC79A7"][k])
+    ax.axhline(0, color="0.3", lw=0.8)
+    from matplotlib.ticker import NullFormatter, NullLocator
+    ax.set_xscale("log"); ax.set_xlabel("unknowns in the wing-body model")
+    ax.set_xticks(d.npanels_WB); ax.set_xticklabels([str(n) for n in d.npanels_WB])
+    ax.xaxis.set_minor_locator(NullLocator())
+    ax.set_ylabel("difference from finest mesh (%)")
+    ax2 = ax.twiny(); ax2.set_xscale("log"); ax2.set_xlim(ax.get_xlim())
+    ax2.set_xticks(d.npanels_WB); ax2.set_xticklabels([f"{t:.1f} s" for t in d.time_total_s], fontsize=8)
+    ax2.xaxis.set_minor_locator(NullLocator())
+    ax2.set_xlabel("wall time for all factors (one core)", fontsize=9)
+    ax.legend(frameon=False, fontsize=8.5, ncol=3, loc="lower right")
+    fig.savefig(FIG / "fig_convergence.png")
+
+
+def crm():
+    d = pd.read_csv(RES / "crm_panel.csv")
+    pan = d[(d.case == "panel") & (d.ztail_m == 0.0) & (d.Mach == 0.85)].iloc[0]
+    tdef = d[d.case == "tasopt_default"].iloc[0]
+    tpan = d[d.case == "tasopt_panel_factors"].iloc[0]
+    ntf = d[d.case == "NTF197"].iloc[0]
+    fig, axs = plt.subplots(1, 3, figsize=(8.6, 3.0))
+    def bars(ax, vals, labels, title, ylabel):
+        cols = ["0.25", LO, "#009E73"][:len(vals)]
+        ax.bar(range(len(vals)), vals, color=cols)
+        ax.set_xticks(range(len(vals))); ax.set_xticklabels(labels, fontsize=8, rotation=0)
+        ax.set_title(title, fontsize=9.5); ax.set_ylabel(ylabel, fontsize=9)
+        for i, v in enumerate(vals):
+            ax.text(i, v, f"{v:.3f}", ha="center", va="bottom" if v >= 0 else "top", fontsize=8)
+        ax.axhline(0, color="0.3", lw=0.6)
+    bars(axs[0], [ntf.CLa_wb_per_deg, pan.CLa_wb_per_deg], ["NTF", "panel"], r"WB $C_{L_\alpha}$", "per deg")
+    bars(axs[1], [ntf.dCMdCL_wbt - ntf.dCMdCL_wb, tdef.dCMdCL_wbt - tdef.dCMdCL_wb, pan.dCMdCL_wbt - pan.dCMdCL_wb],
+         ["NTF", "TASOPT\ndefault", "panel"], r"tail $\Delta(dC_M/dC_L)$", "")
+    bars(axs[2], [ntf.depsda_implied, 0.60, pan.depsda_implied], ["NTF", "TASOPT\ndefault", "panel"],
+         r"$d\epsilon/d\alpha$ (implied)", "")
+    fig.tight_layout()
+    fig.savefig(FIG / "fig_crm.png")
+
+
+FIGS = {"sensitivity": sensitivity, "spanload": spanload, "convergence": convergence, "crm": crm}
 if __name__ == "__main__":
     for name in (sys.argv[1:] or FIGS):
         FIGS[name]()

@@ -64,6 +64,7 @@ include("induced_drag.jl")
 
 # 3-D body + vortex-lattice potential flow (wing-body factors)
 include("panel3d.jl")
+include("wingbody_factors.jl")
 
 # Total CD calculations 
 include("drag.jl")
