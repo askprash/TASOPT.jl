@@ -72,8 +72,15 @@ Method:
   * This is the factor that bears directly on the CRM finding (TASOPT's drag rise 0.035 Mach late).
 * **Tail downwash and lift carryover come next, at about 3.6 % each.**
 * **Six of the hand-set input groups could be dropped without measurable effect**: $C_{L_{M_f0}}$, the takeoff and landing $c_l$ ratios, and every $c_m$. Their swings are inside the noise floor.
-  * TASOPT 3.0's plan to compute them is therefore a modelling-consistency gain, not a fuel-burn one, for this aircraft.
+  * Computing them from a 3-D panel model would therefore be a modelling-consistency gain, not a fuel-burn one, for this aircraft.
 * **Priority for the prototype:** overspeed first, then $d\epsilon/d\alpha$ and $f_{L_o}$, then $C_{MV_{f1}}$.
+
+> **Correction (Entry 10).** The ranges above were my judgement, and the review showed they drive the ranking. Three problems:
+> * The overspeed upper ends (0.03–0.04) are 3–4× the potential-flow values found later.
+> * The panel values of $f_{L_t}$ (−0.39) and $C_{L_{M_f0}}$ (1.18) lie outside the ranges studied.
+> * So "overspeed first" and "$C_{L_{M_f0}}$ has no effect" do not follow.
+>
+> Entry 10 replaces this ranking with a one-at-a-time substitution of the panel values.
 
 ---
 
@@ -183,29 +190,36 @@ One more red run exposed a real bug. The incidence basis used `tan(1 rad)`, so t
 
 ![Spanload](figs/fig_spanload.png)
 
-*Figure 3.* Default aircraft at start of cruise ($M$ 0.80, $C_L$ 0.57). The panel spanload with the fitted twist (wing incidence 8.8°, break −2.9°, tip −6.7°, relative to the fuselage axis) follows TASOPT's trapezoid out to $\eta\approx0.85$. It then rolls off to zero, which TASOPT models with $f_{L_t}$.
+*Figure 3.* Default aircraft at start of cruise ($M$ 0.80, $C_L$ 0.57). The panel spanload with the fitted twist (wing incidence 9.0°, break −2.9°, tip −6.8°, relative to the fuselage axis) follows TASOPT's trapezoid out to $\eta\approx0.85$. It then rolls off to zero, which TASOPT models with $f_{L_t}$.
 
-| Factor | TASOPT default | Panel (default aircraft) | Comment |
+| Factor | TASOPT default | Panel (default aircraft; final mesh, Entry 10) | Comment |
 |---|---:|---:|---|
 | $f_{du,o}$ | 0.018 | **0.0093** | about half the default |
 | $f_{du,s}$ | 0.014 | **0.0083** | |
 | $f_{du,t}$ | 0.0045 | 0.0048 | |
-| $f_{L_o}$ | −0.30 | **−0.18** | the body carries 9.3 % of the wing-body lift |
-| $f_{L_t}$ | −0.05 | **−0.39** | tip rolloff over the last 10–15 % of span; mesh-sensitive (±10 %) |
+| $f_{L_o}$ | −0.30 | **−0.19** (far-field booking −0.04) | the body carries 9.1 % of the wing-body lift; the near-field value does not converge with the mesh (Figure 4b) |
+| $f_{L_t}$ | −0.05 | **−0.41** (−0.47 to −0.34 for $\eta_\mathrm{fit}$ 0.85–0.95) | tip rolloff over the last 10–15 % of span; depends on the fit range |
 | $dC_{L_h}/dC_L$ | 0.342 | **0.489** | |
 | equivalent $d\epsilon/d\alpha$ | 0.60 | **0.43** | physical downwash gradient 0.37 |
-| $C_{MV_{f1}}$ | 67.7 m³ | **53.6 m³** | |
-| $C_{L_{M_f0}}$ | 0.185 | 1.18 | depends on the assumed wing incidence; no fuel-burn effect (Entry 3) |
+| $C_{MV_{f1}}$ | 67.7 m³ | **52.8 m³** | −22 %; the wide-body gives +20 % (Entry 10) |
+| $C_{L_{M_f0}}$ | 0.185 | 1.21 | depends on the assumed cruise attitude (fuselage level); +1.0 % PFEI on its own (Entry 10), not negligible |
 
-**Mesh convergence.** Four levels from 536 to 3644 unknowns ([`factor_convergence.csv`](factor_convergence.csv)). From the default mesh (1032 unknowns) to the finest:
-* overspeeds move < 1 %, $dC_{L_h}/dC_L$ 0.4 %, $C_{MV_{f1}}$ 2 % and $f_{L_o}$ 2 %;
-* $f_{L_t}$ moves 10 %. It is set by the tip resolution.
+**Mesh convergence** (final fixed-topology mesh, Entry 10). Four levels from 440 to 3452 unknowns ([`factor_convergence.csv`](factor_convergence.csv)). From the default (888 unknowns) to the finest:
+* overspeeds move 1 %, $dC_{L_h}/dC_L$ 0.6 % and $C_{MV_{f1}}$ 0.4 %;
+* $f_{L_t}$ moves 7 %;
+* near-field $f_{L_o}$ keeps drifting (−0.178, −0.192, −0.201, −0.234), while $f_{L_o}^{far}$ converges (−0.048, −0.043, −0.039, −0.037).
+
+The near-field body lift falls from 7.48 to 6.85 m² with refinement: the carry-through bound vortex pierces the body surface, and the pressures on the panels next to it do not converge. An earlier mesh (first version of this entry) happened to show 2 % agreement for $f_{L_o}$ between two levels; that was luck.
 
 ![Convergence](figs/fig_convergence.png)
 
-*Figure 4.* Factor change against mesh size, relative to the finest mesh. The top axis is the wall time for all factors on one core. The first level's time includes compilation.
+*Figure 4.* (a) Factor change against mesh size, relative to the finest mesh. The top axis is the wall time for all factors on one core; the first level includes compilation. (b) Lift carryover under the two bookings.
 
-**Cost.** The default mesh takes **2.6–2.7 s for all factors** on one core: four assemblies (WB, WBT, BT, B) plus one body-alone solve. The WB assembly alone takes 0.6 s. For comparison, a warm `size_aircraft!` takes 0.06 s. So one panel evaluation costs about 40 warm sizings. That is inside the "< 100×" budget per sizing pass, but not per sizing iteration.
+**Cost.** On one core, at the default mesh:
+* all factors including diagnostics take **about 2 s**: four assemblies (WB, WBT, BT, B) plus a body-alone solve;
+* the ROM's update (WB + WBT + overspeed, no diagnostics) takes **about 1.4 s**.
+
+For comparison, a warm `size_aircraft!` takes 0.06 s. One panel update therefore costs about 20 warm sizings. That is inside the "< 100×" budget per sizing pass, but not per sizing iteration (Entry 11).
 
 ---
 
@@ -229,21 +243,30 @@ $$1-\frac{d\epsilon}{d\alpha} = \frac{\Delta\left(dC_M/dC_L\right)_\mathrm{WBT0-
 | Quantity, M 0.85 | NTF 197 | TASOPT default factors | Panel |
 |---|---:|---:|---:|
 | $f_{du,o}, f_{du,s}, f_{du,t}$ | – | 0.019, 0.014, 0.004 | **0.0084, 0.0079, 0.0049** |
-| $C_{MV_{f1}}$ (m³) | – | 211.5 | **211.7** |
-| WB $C_{L_\alpha}$ (/deg, on $S_\mathrm{ref}$) | 0.1451 | – | 0.1135 (−22 %) |
-| $\partial C_M/\partial i_h$ (/deg) | −0.0599 | – | −0.0685 (+14 %) |
-| tail $\Delta(dC_M/dC_L)$ | −0.150 | −0.261 | −0.316 |
+| $C_{MV_{f1}}$ (m³) | – | 211.5 (input for a 73.8 m fuselage) | 200.5 on the final mesh (211.7 on the first; the earlier agreement was coincidental) |
+| WB $C_{L_\alpha}$ (/deg, on $S_\mathrm{ref}$) | 0.1451 | – | 0.1132 (−22 %) |
+| $\partial C_M/\partial i_h$ (/deg) | −0.0599 | – | −0.0684 (+14 %) |
+| tail $\Delta(dC_M/dC_L)$ | −0.150 | −0.261 | −0.317 |
 | implied $d\epsilon/d\alpha$ | **0.64** | 0.60 (input) | 0.43 (0.37–0.43 for tail height ±1 m) |
-| WB $dC_M/dC_L$ | −0.138 | +0.139 | −0.009 |
+| WB $dC_M/dC_L$ | −0.138 | +0.139 | −0.010 |
 
-**What this says.**
-1. **The fuselage moment slope is right.** The panel $C_{MV_{f1}}$ for the CRM equals TASOPT's wide-body input to 0.1 %. That input was presumably set by an offline 3-D panel analysis (see the comment at `size_aircraft.jl:425-428`). This is an independent check that the body-moment physics and the bookkeeping (moment about the root quarter-chord, tail excluded) are what TASOPT expects.
-2. **The overspeed defaults are about twice the potential-flow value at the root and break.** This holds on both aircraft. Using panel overspeeds would move TASOPT's drag rise *later*, not earlier. So the CRM finding (drag rise 0.035 Mach late) is **not** explained by $f_{du}$. It must come from the sweep model or the section data.
-3. **Linear theory fails at M 0.85 where the wing is transonic.**
-   * The measured WB lift slope is 28 % above the Prandtl–Glauert panel value. The panel agrees with the Helmbold–Prandtl–Glauert estimate (≈0.11/deg), so this is physics the model leaves out, not a numerical error. Supercritical lift augmentation and aeroelastic effects are both outside the model.
-   * Downwash scales with the wing lift slope, so the linear panel underpredicts the downwash gradient (0.43 against 0.64) and doubles the tail's stabilising contribution.
-   * TASOPT's hand-set $d\epsilon/d\alpha = 0.60$ is closer to the data. For the tail terms, the panel model is **not** an improvement at transonic cruise unless its wing lift slope is corrected.
-4. **WB $dC_M/dC_L$ is not a clean test.** The NTF value includes uncorrected sting interference [11] and wing aeroelastic washout. Both models put the WB aerodynamic centre ahead of the measured one, the panel by 0.13 $c_\mathrm{ref}$ and TASOPT by 0.28 $c_\mathrm{ref}$.
+**What this says** (revised after the adversarial review, Entry 10).
+1. ~~The fuselage moment slope is right.~~ **Retracted.** The 0.1 % agreement with the wide-body input is a coincidence.
+   * That input belongs to `default_wide.toml`'s 73.8 m fuselage; the CRM fuselage here is 62.75 m long, with about 15 % less volume.
+   * On TASOPT's own wide-body geometry the panel gives 262 m³ against the 211.5 m³ input (+24 %). On the 737-class default it gives 53.6 against 67.7 m³ (−21 %).
+   * So panel and hand-set values differ by about ±20 % with no consistent sign. The panel does not reproduce Drela's inputs.
+2. **Overspeed is about half the defaults** at the root and break of both aircraft, measured at $\eta_o$ and also right at the low-wing junction (0.0093 against 0.0093, Entry 10). This is the overspeed of the isolated fuselage.
+   * The lattice has no thickness, so junction and channel interaction, nacelle and pylon effects, and body displacement are outside the model.
+   * The data therefore show only that *isolated-body* overspeed cannot move TASOPT's drag rise earlier. Where the CRM's 0.035 Mach lag comes from (sweep model, section data, or junction effects) is not settled here.
+3. **Linear theory misses the transonic lift slope.**
+   * The measured WB lift slope is 28 % above the Prandtl–Glauert panel value. The panel agrees with the Helmbold–Prandtl–Glauert estimate (≈0.11/deg), so the gap is missing physics: supercritical lift augmentation and aeroelasticity.
+   * The panel's implied downwash (0.43) is below the NTF-implied 0.64. Scaling 0.43 by the lift-slope ratio gives only about 0.55.
+   * The rest of the gap is consistent with the panel's 14 % higher tail effectiveness ($\eta_h = 1$, no wake or boundary-layer dynamic-pressure loss).
+   * The NTF value has a sizeable error bar. The WBT0 lift slope (0.1429/deg) is *below* the WB slope (0.1451/deg), although a lifting tail should add about 0.011/deg (panel). That puts the slope uncertainty at about 0.01/deg (≈7 %), and the implied downwash at roughly 0.64 ± 0.06.
+   * The qualitative conclusion stands: TASOPT's hand-set 0.60 is closer to the data than linear theory at M 0.85.
+4. **WB $dC_M/dC_L$ is not a clean test** (sting interference, aeroelastic washout).
+   * Both models put the WB aerodynamic centre ahead of the measured one: the panel by 0.13 $c_\mathrm{ref}$, TASOPT's lumped model by 0.28 $c_\mathrm{ref}$.
+   * The "TASOPT default" column uses the copied wide-body inputs, not a CRM calibration.
 
 **Consequence for the ROM design.** The panel solve should own the factors it gets right:
 * the overspeed;
@@ -268,6 +291,154 @@ A subagent checked every reference against Crossref, NTRS, archive.org and the P
 * **Trust-region claim [12].** Worded as convergence to a *first-order critical point* of the high-fidelity problem, not "the optimum".
 
 **Not verified:** page numbers for [7], [8] and [14], and a primary source for the spheroid surface-speed formula $1+k_1$. I checked the latter against the sphere limit only.
+
+---
+
+## 2026-10-29 · Entry 9: the update loop (ROM) and how it enters sizing
+
+**Hook.** `size_aircraft!(ac; aero_update! = f)` calls `f(ac, iter)` at the start of every weight iteration. The default is `nothing`.
+* The regression test is unchanged: 5875 of 5875 checks pass.
+* Default sizing time is unchanged. Warm medians of 60 runs, in two interleaved rounds: 63.6 and 62.4 ms on `main`, 62.6 and 62.0 ms on this branch.
+
+**Strategies** (`src/sizing/wingbody_rom.jl`). All of them write the same eight factors:
+$f_{du,o}, f_{du,s}, f_{du,t}, f_{L_o}, f_{L_t}, d\epsilon/d\alpha, C_{MV_{f1}}, C_{L_{M_f0}}$.
+
+| Strategy | Panel solves | Idea |
+|---|---|---|
+| `:every` | each sizing iteration | reference: factors always consistent with the current iterate |
+| `:outer` | 1 per sizing pass, plus 1 check | size with frozen factors, re-solve at the result, repeat until consistent within $\epsilon$ |
+| `:trust` | only on *settled* iterates outside the trust radius | ROM $F(g) = F_0 + J(g-g_0)$; $J$ learnt by Broyden updates from successive solves; the radius adapts to the measured prediction error |
+
+![ROM logic](figs/fig_rom.png)
+
+*Figure 6.* Trust-region update. Script: [`figs/fig_rom.py`](figs/fig_rom.py).
+
+**Error indicator.** The ROM's error is measured, not assumed. At every re-anchoring solve the new panel factors are compared with the ROM's prediction at that geometry. The difference is weighted by fuel-burn sensitivity:
+$$e = \sum_i w_i\,|F_i^{\,\mathrm{panel}} - F_i^{\,\mathrm{ROM}}|,\qquad w_i = \frac{|\partial\,\mathrm{PFEI}/\partial F_i|}{\mathrm{PFEI}},$$
+so $e$ is, to first order, the fractional PFEI error the ROM would have caused. The weights come from Entry 3.
+* If $e > \epsilon$ the trust radius $r$ halves; if $e < \epsilon/4$ it doubles. Here $\epsilon = 2\times10^{-4}$, below the ±0.05 % re-sizing noise.
+* This is the standard trust-region model-management loop [12]. The geometry vector $g$ is the dimensionless shape (AR, sweep, $\eta_o$, $\eta_s$, tapers, wing height and position, tail volume and arm, fuselage fineness), plus $M$, $C_L$ and the spanload ratios.
+
+**A finding from the red run.** The first version re-solved 8 times when re-sizing an unchanged design. `size_aircraft!` always restarts from initial weights: at iteration 1 the wing area is zero, and the next iterates run $S$ = 113 → 131 → 141 m². These transient iterates leave any sensible trust region, yet the factors only matter at the converged design. The ROM now *predicts* through the transient and re-anchors only once the iterate has settled (moved less than $r/5$ since the previous iteration).
+
+---
+
+## 2026-10-29 · Entry 10: adversarial review and what changed
+
+At this checkpoint a separate agent (Fable model) reviewed the code, tests and this log with minimal context. Its brief was to find what is wrong or overclaimed. It confirmed the kernels, symmetry images, Goethert mapping and force normalisations analytically. Its findings, and the response to each:
+
+| # | Finding | Response |
+|---|---|---|
+| 1 | The CRM $C_{MV_{f1}}$ "0.1 % match" compares bodies of different length (73.8 m vs 62.75 m) and is a coincidence | **Retracted** in Entry 7. Re-checked on TASOPT's own wide-body geometry (see below). |
+| 2 | $f_{L_o}$ depends on near- vs far-field bookkeeping by as much as its default-vs-panel difference; the 3 % lift test hid this | The twist fit now holds the *near-field* lift (test tightened to 0.2 %, red then green). `fLo_far` books the gap on the centre section. A refinement study then showed the near-field body lift **does not converge**, because the carry-through vortex pierces the body; $f_{L_o}^{far}$ does converge (Figure 4b). |
+| 3 | $f_{L_t}$ depends on the fit range $\eta_\mathrm{fit}$ and is outside the range studied in Entry 3 | Band reported below. Its PFEI effect is now measured directly. |
+| 4 | The sensitivity ranking is an artefact of self-chosen ranges | Replaced by a one-at-a-time substitution of the panel values (below). Entry 3 carries a correction note. |
+| 5 | The slender wing-body sum test passed at 4.97 % against a 5 % tolerance | Replaced. $K_{W(B)}$ stays at 1 %, and the known $K_{B(W)}$ overestimate is pinned explicitly (ratio in [1.0, 1.25]). |
+| 6 | The NTF-implied downwash has no error bar, and the attribution did not add up | Error bar ±0.06 added; the 14 % tail-effectiveness excess ($\eta_h=1$) named as the rest of the gap (Entry 7). |
+| 7 | "Overspeed cannot explain the late drag rise" was stated as fact | Narrowed to the isolated-body overspeed. Junction value measured: 0.0093 at the junction against 0.0093 at $\eta_o$. |
+| 8 | Two tests are algebraic identities, and physics tests were missing | Identities relabelled as bookkeeping tests. Added: compressible Munk moment against Lamb and Goethert; incidence-α equivalence (would have caught the `tan(1 rad)` bug); moment transfer for body and wing at M 0.7; ForwardDiff against central differences. These four passed on first run, so they guard the code rather than having driven it. |
+| 9 | Second-order Goethert inconsistencies (Kutta–Joukowski uses $1+u'$, not $1+u'/\beta^2$) | Accepted and documented; not changed. |
+
+**Replacing each default by its panel value, one at a time** (default aircraft, re-sized; script [`panel_vs_default.jl`](../../wingbody_rom/panel_vs_default.jl), data [`panel_vs_default.csv`](panel_vs_default.csv)). This replaces the range-based ranking of Entry 3.
+
+| Panel value substituted | PFEI | Wing weight | Tail area | Wing CD (counts) |
+|---|---:|---:|---:|---:|
+| $d\epsilon/d\alpha$ 0.60 → 0.43 | **−1.48 %** | −2.1 % | −10.2 % | −1.6 |
+| overspeeds (0.018, 0.014, 0.0045) → (0.0093, 0.0083, 0.0048) | **−1.14 %** | −0.8 % | −0.8 % | −2.3 |
+| $f_{L_o}$ −0.30 → −0.19 (near field) / −0.04 (far field) | **−0.88 / −1.95 %** | −3.3 / −7.6 % | −0.7 / −1.6 % | −0.7 / −1.4 |
+| $f_{L_t}$ −0.05 → −0.47 … −0.34 ($\eta_\mathrm{fit}$ 0.85–0.95) | −0.88 … −0.61 % | −5.9 … −4.0 % | ≈ −0.9 % | +0.9 … +0.6 |
+| $C_{MV_{f1}}$ 67.7 → 52.8 m³ | −0.30 % | −0.4 % | −1.4 % | 0.0 |
+| $C_{L_{M_f0}}$ 0.185 → 1.21 | **+0.96 %** | +0.7 % | +0.8 % | +3.5 |
+| **all eight** (near-field / far-field $f_{L_o}$) | **−4.9 / −5.9 %** | −11 / −15 % | −14 % | −2.4 / −3.1 |
+
+Overspeed at the actual low-wing junction (0.1 m outside the body side, $y$ = 1.47 m) is 0.0093, the same as at $\eta_o$.
+
+**Wide-body check of $C_{MV_{f1}}$** (TASOPT's own `default_wide.toml` geometry, sized). The panel gives **253 m³** against the 211.5 m³ input (+20 %). On the 737-class default it gave 52.8 against 67.7 m³ (−22 %). The panel therefore does not reproduce Drela's inputs, and the differences have opposite signs. On the wide-body:
+* the overspeeds are 0.0064, 0.0059 and 0.0037, against inputs of 0.019, 0.014 and 0.004;
+* $f_{L_o}$ = −0.23 (far-field booking −0.05);
+* $f_{L_t}$ = −0.72;
+* $d\epsilon/d\alpha$ = 0.43.
+
+**What survives the review.**
+* The overspeeds, $dC_{L_h}/dC_L$ and $C_{MV_{f1}}$ are numerically converged and smooth in geometry.
+* $f_{L_o}$ and $f_{L_t}$ are not determined by this model to better than about ±0.1. The causes are mesh dependence at the junction, near/far-field bookkeeping, and the fit range.
+* Taken at face value, the panel values move PFEI by about −5 %. But the two largest single moves, downwash and overspeed, go *against* what the CRM data suggest (Entry 7).
+
+**A second problem the review did not name.** The first ROM run (Entry 11) showed the factors were *not smooth in geometry*. Moving the wing 0.4 m aft in 0.05 m steps made $f_{L_o}$ wobble by ±0.004, $f_{L_t}$ by ±0.01 and $C_{MV_{f1}}$ by ±0.4 m³. The PFEI-weighted noise was ≈6×10⁻⁴, three times the ROM tolerance.
+* **Cause.** The fuselage mesh merged root-refinement stations into its grid, so stations appeared and disappeared as the wing moved.
+* **Effect.** It collapsed the trust radius and flipped the sign of one finite-difference gradient.
+* **Fix.** A smoothness test (midpoint deviation < 2×10⁻⁵, red at 2.5×10⁻⁴) drove a fixed-topology mesh whose stations move with the wing root. Smoothness in geometry is a precondition for any ROM or gradient, and it is easy to lose in a panel code.
+
+---
+
+## 2026-10-29 · Entry 11: does the ROM stay consistent as the design moves?
+
+Script: [`rom_convergence.jl`](../../wingbody_rom/rom_convergence.jl). Data: `rom_e1*.csv`, `rom_e2*.csv`. All runs use the final mesh and the same panel model for the ROM and for "truth", so the errors below are ROM errors, not panel-model errors.
+
+**E1 — one design** (default aircraft, sized from scratch).
+
+| Strategy | PFEI | Panel solves | Sizing passes | Wall time | Factor error at the end |
+|---|---:|---:|---:|---:|---:|
+| input factors | 0.94576 | 0 | 1 | 0.57 s | 0.062 (the factors are not the panel's) |
+| `:every` | 0.89925 | 16 | 1 | 23.0 s | 0 |
+| `:trust` | 0.89921 | **2** | 1 | **2.9 s** | 2.3×10⁻⁴ |
+| `:outer` | 0.89933 | 4 | 3 | 6.2 s | 2.0×10⁻⁵ |
+
+* **Agreement.** The three panel strategies agree to 0.01 % of PFEI, below the re-sizing noise.
+* **Fixed point.** The outer loop contracts about 10× per pass: consistency error 3.8×10⁻³, then 3.0×10⁻⁴, then 2.0×10⁻⁵. It converged in 3–4 passes at 35 of the 36 E2 designs and in 5 at the other.
+* **Sizing convergence is not degraded.** With factors changing inside the loop, the weight iteration converges at the same rate and needs one extra iteration (Figure 7).
+
+![E1](figs/fig_rom_e1.png)
+
+*Figure 7.* Weight convergence of `size_aircraft!` with fixed input factors, with a panel solve every iteration, and with the trust-region ROM.
+
+**E2 — a moving design.**
+* **Path.** 12 steps along a smooth path with AR from 8 to 12 and sweep from 22° to 32°, imitating an optimizer.
+* **Sizings.** At every step: the point itself plus two finite-difference probes in AR (±1 %), 36 sizings in all.
+* **Truth.** The `:outer` fixed point, converged to 2×10⁻⁵, at each of the 36 designs.
+
+| Strategy over 36 sizings | median / max \|PFEI error\| | Panel solves | Wall time | AR at which $d\mathrm{PFEI}/dAR = 0$ |
+|---|---|---:|---:|---:|
+| truth (`:outer`, tight) | – | 166 | – | **10.54** |
+| input factors | 5.8 % / 10.2 % | 0 | 2.5 s | 10.22 |
+| frozen at the first design | 0.90 % / 2.9 % | 1 | 2.8 s | 10.41 |
+| one solve per evaluation (lagged) | 0.025 % / 0.11 % | 36 | 54.6 s | 10.54 |
+| **trust-region ROM** | **0.0008 % / 0.08 %** | **26** | **36.5 s** | **10.54** |
+
+![E2](figs/fig_rom_e2.png)
+
+*Figure 8.* (a) PFEI error against the converged panel answer. (b) Cumulative panel solves. (c) The finite-difference gradient an optimizer would see. (d) The ROM's measured prediction error at each re-anchoring solve, with the trust radius.
+
+**Answers to the research question.**
+1. **Can the ROM be kept consistent with the panel model as the design moves?** Yes.
+   * The trust-region ROM tracks the panel model to a median 8×10⁻⁶ in PFEI, with 0.72 panel solves per sizing.
+   * Its gradients match the converged-panel gradients to about 10⁻⁴ (median absolute error 1.3×10⁻⁴ in $d\mathrm{PFEI}/dAR$), except at the first step, where the Jacobian is still zero.
+   * Frozen factors drift by up to 3 % and shift the optimum AR by 0.13. Input factors shift it by 0.3.
+2. **Is there a measurable error indicator?** Yes.
+   * The PFEI-weighted prediction error is measured at each re-anchoring (Figure 8d).
+     * It is 4.3–4.4×10⁻³ at the first two re-anchors, while the Jacobian is still being learnt.
+     * After that it lies between 3×10⁻⁵ and 1.4×10⁻³, and exceeds the 2×10⁻⁴ tolerance at 13 of 23 re-anchors. That keeps the radius near its 0.01 floor.
+   * This matches the size of the true factor error at the sized designs (median 7.6×10⁻⁵, max 6.6×10⁻⁴).
+   * So the indicator is honest in magnitude. It is an a-posteriori check, consistent with trust-region model management [12].
+3. **Does the sizing loop still converge well?** Yes: same rate, one extra iteration. Two conditions had to hold:
+   * the ROM must not re-anchor on the transient iterates (Entry 9);
+   * the panel factors must be smooth in geometry (Entry 10).
+4. **What does it cost?** About 1.0 s per sizing for the trust-region ROM, against 0.07 s without. That is about 15× the default path, inside the "< 100×" budget the owner set. Solving at every iteration costs about 330×.
+
+**The calibrated variant** (`calibrate!`). It keeps the hand-set factors at the first design and adds only the panel-predicted change with geometry.
+* Along the path it changes PFEI relative to input-only sizing by a median 1.1 % (max 4.3 %).
+* It moves the AR optimum from 10.22 to 10.36.
+
+That is the part of the factors' geometry dependence that the fixed inputs miss, independent of whether the panel's absolute values are right.
+
+---
+
+## 2026-10-29 · Entry 12: conclusions and recommendation
+
+The concise report is [`summary.md`](summary.md). In short:
+* **The ROM idea works.** The linear panel model's absolute factor values are not trustworthy enough to replace calibrated ones at transonic cruise.
+* **Recommended form.** A calibrated trust-region ROM: keep calibrated factors at a reference design and let the panel model supply their smooth geometric change.
+* **What it needs next.** The panel model must be made transonic-aware and must handle the junction properly before its absolute values are used.
 
 ---
 

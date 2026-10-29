@@ -62,25 +62,35 @@ def spanload():
 
 
 def convergence():
+    from matplotlib.ticker import NullLocator
     d = pd.read_csv(RES / "factor_convergence.csv")
-    cols = [("fduo", r"$f_{du,o}$"), ("fdus", r"$f_{du,s}$"), ("fLo", r"$f_{L_o}$"), ("fLt", r"$f_{L_t}$"),
+    cols = [("fduo", r"$f_{du,o}$"), ("fdus", r"$f_{du,s}$"), ("fLt", r"$f_{L_t}$"),
             ("dCLhdCL", r"$dC_{L_h}/dC_L$"), ("CMVf1", r"$C_{MV_{f1}}$")]
-    fig, ax = plt.subplots(figsize=(6.0, 3.4))
+    pal = ["#0072B2", "#56B4E9", "#E69F00", "#009E73", "#CC79A7"]
+    fig, axs = plt.subplots(1, 2, figsize=(9.0, 3.4))
+    ax = axs[0]
     ref = d.iloc[-1]
     for k, (c, lab) in enumerate(cols):
-        ax.plot(d.npanels_WB, 100 * (d[c] / ref[c] - 1), "o-", ms=4, label=lab,
-                color=["#0072B2", "#56B4E9", "#D55E00", "#E69F00", "#009E73", "#CC79A7"][k])
+        ax.plot(d.npanels_WB, 100 * (d[c] / ref[c] - 1), "o-", ms=4, label=lab, color=pal[k])
     ax.axhline(0, color="0.3", lw=0.8)
-    from matplotlib.ticker import NullFormatter, NullLocator
-    ax.set_xscale("log"); ax.set_xlabel("unknowns in the wing-body model")
-    ax.set_xticks(d.npanels_WB); ax.set_xticklabels([str(n) for n in d.npanels_WB])
-    ax.xaxis.set_minor_locator(NullLocator())
     ax.set_ylabel("difference from finest mesh (%)")
-    ax2 = ax.twiny(); ax2.set_xscale("log"); ax2.set_xlim(ax.get_xlim())
+    ax.set_title("(a) converged factors", fontsize=9.5)
+    ax.legend(frameon=False, fontsize=8, ncol=2, loc="lower right")
+    ax = axs[1]
+    ax.plot(d.npanels_WB, d.fLo, "o-", ms=4, color="#D55E00", label=r"$f_{L_o}$, near-field body pressure")
+    ax.plot(d.npanels_WB, d.fLo_far, "s--", ms=4, color="#D55E00", label=r"$f_{L_o}^{far}$, far-field booking")
+    ax.axhline(-0.3, color="0.4", lw=1.0, ls=":", label="TASOPT default")
+    ax.set_ylabel(r"$f_{L_o}$"); ax.set_ylim(-0.35, 0.0)
+    ax.set_title(r"(b) lift carryover: near field does not converge", fontsize=9.5)
+    ax.legend(frameon=False, fontsize=8, loc="center right")
+    for i, ax in enumerate(axs):
+        ax.set_xscale("log"); ax.set_xlabel("unknowns in the wing-body model")
+        ax.set_xticks(d.npanels_WB); ax.set_xticklabels([str(n) for n in d.npanels_WB])
+        ax.xaxis.set_minor_locator(NullLocator())
+    ax2 = axs[0].twiny(); ax2.set_xscale("log"); ax2.set_xlim(axs[0].get_xlim())
     ax2.set_xticks(d.npanels_WB); ax2.set_xticklabels([f"{t:.1f} s" for t in d.time_total_s], fontsize=8)
-    ax2.xaxis.set_minor_locator(NullLocator())
-    ax2.set_xlabel("wall time for all factors (one core)", fontsize=9)
-    ax.legend(frameon=False, fontsize=8.5, ncol=3, loc="lower right")
+    ax2.xaxis.set_minor_locator(NullLocator()); ax2.set_xlabel("wall time, all factors (one core)", fontsize=8.5)
+    fig.tight_layout()
     fig.savefig(FIG / "fig_convergence.png")
 
 

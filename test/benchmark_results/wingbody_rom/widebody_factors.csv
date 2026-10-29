@@ -1,0 +1,10 @@
+factor,default_input,panel
+fduo,0.01900,0.00641
+fdus,0.01400,0.00593
+fdut,0.00400,0.00373
+fLo,-0.30000,-0.23249
+fLo_far,NaN,-0.05444
+fLt,-0.05000,-0.71998
+depsda,0.60000,0.43377
+CMVf1_m3,211.52684,253.26633
+fuselage_length_m,73.76160,NaN
