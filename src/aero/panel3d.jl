@@ -137,7 +137,9 @@ function source_quad_velocity(P, v1, v2, v3, v4, n; self::Bool = false)
         d = norm(e)
         d > 0 || continue
         ri, rj = norm(rs[i]), norm(rs[j])
-        L = log((ri + rj - d) / (ri + rj + d))
+        # On the edge itself ri + rj = d and the velocity is log-singular; the floor
+        # keeps it finite (round-off can otherwise make the argument negative).
+        L = log(max(ri + rj - d, 1e-12 * (ri + rj + d)) / (ri + rj + d))
         V += (L * INV4PI / d) * cross(n, e)
     end
     return V

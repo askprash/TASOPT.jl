@@ -1,0 +1,32 @@
+section,case,mesh,unknowns_WB,seconds,overhead_s,overhead_pct,panel_solves,notes
+A,plain size_aircraft! (deepcopy + size),-,0,0.0890,0,0,0,baseline
+A,one panel update (all 8 factors),coarse,440,0.8837,,,1,=10 plain sizings
+A,  of which body-alone model (overspeed),coarse,440,0.1177,,,,384 body panels
+A,  of which wing-body model,coarse,440,0.1826,,,,
+A,  of which wing-body-tail model,coarse,440,0.1388,,,,
+A,  of which twist fit + loads + derivatives,coarse,440,0.4446,,,,
+A,one panel update (all 8 factors),default,888,2.1046,,,1,=24 plain sizings
+A,  of which body-alone model (overspeed),default,888,0.6205,,,,768 body panels
+A,  of which wing-body model,default,888,0.9792,,,,
+A,  of which wing-body-tail model,default,888,0.7284,,,,
+A,  of which twist fit + loads + derivatives,default,888,-0.2235,,,,
+A,one panel update (all 8 factors),fine,1960,15.6816,,,1,=176 plain sizings
+A,  of which body-alone model (overspeed),fine,1960,4.3617,,,,1728 body panels
+A,  of which wing-body model,fine,1960,4.2018,,,,
+A,  of which wing-body-tail model,fine,1960,4.0493,,,,
+A,  of which twist fit + loads + derivatives,fine,1960,3.0688,,,,
+A,ROM call per sizing iteration (geometry + predict + apply),-,0,1.09e-06,,,0,
+B,trust: new ROM,coarse,,1.140,1.051,1181,2,
+B,trust: ROM already anchored here,coarse,,0.075,-0.014,-15,0,
+B,trust: design moved 2 % in AR,coarse,,0.112,0.023,26,0,
+B,trust: design moved 10 % in AR,coarse,,0.392,0.303,341,1,
+B,one solve per sizing (lagged),coarse,,0.411,0.322,362,1,
+B,outer fixed point,coarse,,1.609,1.520,1707,4,
+B,every sizing iteration,coarse,,5.271,5.182,5819,15,
+B,trust: new ROM,default,,3.191,3.102,3483,2,
+B,trust: ROM already anchored here,default,,0.068,-0.021,-23,0,
+B,trust: design moved 2 % in AR,default,,0.067,-0.022,-25,0,
+B,trust: design moved 10 % in AR,default,,1.436,1.347,1513,1,
+B,one solve per sizing (lagged),default,,1.627,1.538,1727,1,
+B,outer fixed point,default,,6.632,6.543,7348,4,
+B,every sizing iteration,default,,28.494,28.405,31901,16,

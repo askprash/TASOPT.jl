@@ -61,7 +61,7 @@ The in-house model uses Hess–Smith source quadrilaterals on the fuselage, a ho
 * the Prandtl–Glauert identity;
 * slender wing-body interference factors.
 
-The tests are in `test/unit_test_panel3d.jl` (23 checks).
+The tests are in `test/unit_test_panel3d.jl` (55 checks). It also agrees with FLOWPanel.jl and VortexLattice.jl: in a standalone comparison kept outside the repository, bodies match to discretisation error and lattices to round-off (research log, Entry 19).
 
 Measured on one core:
 
@@ -82,6 +82,17 @@ Calls per sizing:
 ## 2a. Overhead against today's baseline, and what each choice costs
 
 Measured on one core ([`overhead.jl`](../../wingbody_rom/overhead.jl); data in [`overhead_components_sizing.csv`](overhead_components_sizing.csv) and [`overhead_optimization.csv`](overhead_optimization.csv)). The baseline is today's TASOPT with input factors: **0.059 s per sizing** (warm, including the `deepcopy` an optimizer does).
+
+The absolute times below come from a quiet machine before the rebase. On the rebased branch a quiet sizing takes 60.7 ms against 59 ms.
+
+The study was repeated on the rebased branch, but other processes outside this work were loading the machine (load average 5–7). Absolute times there were inflated about 1.5×, so they are kept separately ([`overhead_optimization_newbase_loaded.csv`](overhead_optimization_newbase_loaded.csv)). Ratios to the baseline hold up:
+
+| Ratio | Quiet, before the rebase | Loaded, after the rebase |
+|---|---:|---:|
+| one panel update, in plain sizings | 23 | 24 |
+| SLSQP: trust ROM / calibrated | +135 % / +106 % | +191 % / +75 % |
+| BOBYQA: trust ROM / calibrated | +787 % / +221 % | +772 % / +252 % |
+| one solve per sizing | +2 300–2 600 % | +2 400–2 800 % |
 
 ![Overhead](figs/fig_overhead.png)
 
@@ -210,11 +221,11 @@ Two results, from an optimizer-like path (12 steps in AR 8 → 12 and sweep 22°
 
 | File | Purpose |
 |---|---|
-| `src/aero/panel3d.jl` | panel and lattice kernels, assembly, Goethert mapping, forces |
+| `src/aero/panel3d.jl` | panel and lattice kernels, assembly, Goethert mapping, forces (theory: [`solver_details.md`](solver_details.md)) |
 | `src/aero/wingbody_factors.jl` | TASOPT geometry → panel model → factors |
 | `src/sizing/wingbody_rom.jl` | `WingBodyROM` (`:every`, `:outer`, `:trust`), `calibrate!`, `size_aircraft_wingbody!` |
 | `src/sizing/size_aircraft.jl`, `src/TASOPT.jl` | optional `aero_update!` hook (default `nothing`) |
-| `test/unit_test_panel3d.jl`, `unit_test_wingbody_factors.jl`, `unit_test_wingbody_rom.jl` | 23 + 14 + 8 checks |
+| `test/unit_test_panel3d.jl`, `unit_test_wingbody_factors.jl`, `unit_test_wingbody_rom.jl` | 55 + 14 + 8 checks |
 | `test/wingbody_rom/*.jl`, `plot_figures.py` | studies and figures |
 
 To reproduce, run from the repository root:

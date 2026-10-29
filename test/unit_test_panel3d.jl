@@ -42,6 +42,21 @@ spheroid_mesh(a, b; nx = 40, nθ = 16) = p3.revolution_mesh(
         @test p3.source_quad_velocity(SA[0.0, 0.0, 1e-7], v..., n)[3] ≈ 0.5 rtol = 1e-4
     end
 
+    @testset "Source quad stays finite for a point on a panel edge" begin
+        # A collocation point exactly on another panel's edge makes the edge-log
+        # argument (ri + rj - d)/(ri + rj + d) round to zero or below; the kernel
+        # must return a finite velocity, not -Inf or a DomainError.
+        quads = ((SA[0.0, 0.0, 0.0], SA[0.3, 0.1, 0.0], SA[0.35, 0.7, 0.05], SA[-0.1, 0.6, 0.02]),
+                 (SA[1.0, 2.0, 3.0], SA[1.7, 2.1, 3.3], SA[1.9, 2.9, 3.1], SA[0.9, 2.8, 2.9]))
+        for v in quads
+            n = normalize(cross(v[3] - v[1], v[4] - v[2]))
+            for k in 1:4, t in (0.1, 0.37, 0.5, 0.83)
+                P = v[k] + t * (v[k == 4 ? 1 : k + 1] - v[k])
+                @test all(isfinite, p3.source_quad_velocity(P, v..., n))
+            end
+        end
+    end
+
     @testset "Sphere: surface speed 1.5 sin(theta)" begin
         body = spheroid_mesh(1.0, 1.0; nx = 40, nθ = 20)
         m = p3.PanelModel(body, p3.LiftingSurface[]; Mach = 0.0)

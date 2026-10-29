@@ -587,6 +587,24 @@ cd /Users/prashanth/codes/wingbody-crosscheck && julia --project=. runtests_cros
 
 ---
 
+## 2026-10-29 · Entry 20: overhead re-run on the rebased branch, and the edge fix
+
+**Overhead.** The overhead study ran alone, but other processes outside this work (two `node` processes at about 340 % CPU, load average 5–7) slowed the machine. The baseline sizing took 89 ms against 59 ms quietly, and one component time came out negative from noise.
+* The absolute times are kept separately (`overhead_*_newbase_loaded.csv`). The quiet pre-rebase CSVs remain the reference.
+* The ratios agree:
+  * one panel update costs 24 sizings (23 before);
+  * SLSQP overhead +191 % and +75 % (trust ROM, calibrated), against +135 % and +106 %;
+  * BOBYQA +772 % and +252 %, against +787 % and +221 %.
+* On the rebased design the SLSQP trust-ROM run stopped at its 25-iteration limit instead of on tolerance.
+* Absolute numbers should be re-measured on a quiet machine before they are quoted outside this report.
+
+**Edge fix (red, then green).** The cross-check found that `source_quad_velocity` throws when the point lies exactly on a panel edge.
+* **Red.** A new test of 32 points on the edges of two skewed quadrilaterals reproduced both failure modes: −Inf, and `DomainError` at −9.2×10⁻¹⁷.
+* **Fix.** The logarithm's argument is now floored at $10^{-12}(r_i+r_j+d)$.
+* **Green.** All 32 pass, all earlier tests are unchanged, and the default aircraft's eight factors are identical to six significant figures.
+
+---
+
 ## References
 
 Checked on 2026-10-29 by a subagent against Crossref, NTRS, archive.org and the PDFs. Notes on what was and was not verified are in Entry 8.

@@ -142,6 +142,8 @@ Equation (4.4) is the vector form of [2, Sec. 10.4.1, Eqs. 10.95–10.96].
 
 A reader comparing line by line will see a sign flip, because the printed signs there correspond to the opposite (clockwise) vertex order. The form above, for counter-clockwise vertices, was checked against brute-force numerical integration of (4.1) by the citation check: $u = 0.012513$ from both for a unit square at $\mathbf P = (5, 0.3, 0.7)$. The normal component is given in [2] with arctangents rather than as a solid angle. Edges of zero length, at the closed nose and tail of the fuselage, are skipped.
 
+**Regularisation on an edge.** On an edge itself, $r_k+r_{k+1} = d_k$ and the in-plane velocity is logarithmically singular. The logarithm's argument is therefore floored at $10^{-12}(r_k+r_{k+1}+d_k)$, which also stops round-off from making it negative. Production meshes never place a collocation point on another panel's edge, so this changes no result; a test checks that the kernel stays finite there.
+
 **The mesh.** The fuselage mesh is a surface of revolution with a non-circular section (Section 10.1), in the half space $y \ge 0$. Each panel's normal is computed as
 $$\mathbf n = \frac{(\mathbf v_3-\mathbf v_1)\times(\mathbf v_4-\mathbf v_2)}{|\cdots|}.$$
 Its area is half the magnitude of that cross product. Its centroid, used as the collocation point, is the area-weighted mean of the centroids of its two triangles.
@@ -248,7 +250,7 @@ The factors are 2 for $\rho V/q$ and 2 for the image.
 
 ## 9. Evidence that the solver is right
 
-**Analytic and limit cases.** Tests: `test/unit_test_panel3d.jl`, 23 checks. The "Measured" column is the error on the test's own mesh, re-measured independently by the reviewer of this document. The "Tolerance" column is the test's pass threshold. Rows marked *self-consistency* compare the code with itself (mapping, linearity, transfer) rather than with an independent result.
+**Analytic and limit cases.** Tests: `test/unit_test_panel3d.jl`, 55 checks, including 32 that keep the kernel finite on panel edges. The "Measured" column is the error on the test's own mesh, re-measured independently by the reviewer of this document. The "Tolerance" column is the test's pass threshold. Rows marked *self-consistency* compare the code with itself (mapping, linearity, transfer) rather than with an independent result.
 
 | Check | Reference | What it exercises | Measured | Tolerance |
 |---|---|---|---:|---:|
